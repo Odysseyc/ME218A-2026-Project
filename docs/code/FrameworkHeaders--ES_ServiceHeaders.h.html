@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ES_ServiceHeaders.h · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
+<meta name="theme-color" content="#17222c"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">K<span>K</span></span><span>Karl’s Kitchen<small>ME218A · Team 3 · Fall 2026</small></span></a><nav aria-label="Main navigation"><a href="../index.html">Overview</a><a href="../hardware.html">Hardware</a><a href="../software.html" aria-current="page">Software</a><a href="../bom.html">BOM</a><a href="../wisdom.html">Gems of Wisdom</a></nav></div></header>
+<main id="main"><div class="page-head"><p class="eyebrow">Code listing</p><h1>ES_ServiceHeaders.h</h1><p class="lead">FrameworkHeaders/ES_ServiceHeaders.h · source revision dbec30d</p></div><p><a href="../software.html">Software overview</a> · <a href="../source/FrameworkHeaders/ES_ServiceHeaders.h.txt">Plain text</a> · <a href="https://github.com/Odysseyc/ME218A-2026-Project/blob/dbec30d1433cb643a18c00ec5f02542090550f6f/FrameworkHeaders/ES_ServiceHeaders.h">View on GitHub</a></p><pre><code>/****************************************************************************
+ Module
+     ES_ServiceHeaders.h
+ Description
+     This file serves to keep the clutter down in ES_Framework.h
+ Notes
+ History
+ When           Who     What/Why
+ -------------- ---     --------
+ 01/15/12 10:35 jec      started coding
+*****************************************************************************/
+
+#include &quot;ES_Configure.h&quot;
+
+#include SERV_0_HEADER
+
+#if NUM_SERVICES &gt; 1
+#include SERV_1_HEADER
+#endif
+
+#if NUM_SERVICES &gt; 2
+#include SERV_2_HEADER
+#endif
+
+#if NUM_SERVICES &gt; 3
+#include SERV_3_HEADER
+#endif
+
+#if NUM_SERVICES &gt; 4
+#include SERV_4_HEADER
+#endif
+
+#if NUM_SERVICES &gt; 5
+#include SERV_5_HEADER
+#endif
+
+#if NUM_SERVICES &gt; 6
+#include SERV_6_HEADER
+#endif
+
+#if NUM_SERVICES &gt; 7
+#include SERV_7_HEADER
+#endif
+
+#if NUM_SERVICES &gt; 8
+#include SERV_8_HEADER
+#endif
+
+#if NUM_SERVICES &gt; 9
+#include SERV_9_HEADER
+#endif
+
+#if NUM_SERVICES &gt; 10
+#include SERV_10_HEADER
+#endif
+
+#if NUM_SERVICES &gt; 11
+#include SERV_11_HEADER
+#endif
+
+#if NUM_SERVICES &gt; 12
+#include SERV_12_HEADER
+#endif
+
+#if NUM_SERVICES &gt; 13
+#include SERV_13_HEADER
+#endif
+
+#if NUM_SERVICES &gt; 14
+#include SERV_14_HEADER
+#endif
+
+#if NUM_SERVICES &gt; 15
+#include SERV_15_HEADER
+#endif
+</code></pre></main>
+<footer><div><strong>Karl’s Kitchen</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div><div><a href="../downloads.html">Files &amp; source notes</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">Team repository</a><p>Report draft · November 28, 2026<br>Firmware snapshot <a href="https://github.com/Odysseyc/ME218A-2026-Project/tree/dbec30d1433cb643a18c00ec5f02542090550f6f"><code>dbec30d</code></a></p></div></footer>
+<script src="../assets/site.js" defer></script></body></html>

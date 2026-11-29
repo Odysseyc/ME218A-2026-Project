@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EventCheckers.c · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
+<meta name="theme-color" content="#17222c"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">K<span>K</span></span><span>Karl’s Kitchen<small>ME218A · Team 3 · Fall 2026</small></span></a><nav aria-label="Main navigation"><a href="../index.html">Overview</a><a href="../hardware.html">Hardware</a><a href="../software.html" aria-current="page">Software</a><a href="../bom.html">BOM</a><a href="../wisdom.html">Gems of Wisdom</a></nav></div></header>
+<main id="main"><div class="page-head"><p class="eyebrow">Code listing</p><h1>EventCheckers.c</h1><p class="lead">ProjectSource/EventCheckers.c · source revision dbec30d</p></div><p><a href="../software.html">Software overview</a> · <a href="../source/ProjectSource/EventCheckers.c.txt">Plain text</a> · <a href="https://github.com/Odysseyc/ME218A-2026-Project/blob/dbec30d1433cb643a18c00ec5f02542090550f6f/ProjectSource/EventCheckers.c">View on GitHub</a></p><pre><code>/****************************************************************************
+ Module
+   EventCheckers.c
+
+ Revision
+   1.0.1
+
+ Description
+   This is the sample for writing event checkers along with the event
+   checkers used in the basic framework test harness.
+
+ Notes
+   Note the use of static variables in sample event checker to detect
+   ONLY transitions.
+
+ History
+ When           Who     What/Why
+ -------------- ---     --------
+ 08/06/13 13:36 jec     initial version
+****************************************************************************/
+
+// this will pull in the symbolic definitions for events, which we will want
+// to post in response to detecting events
+#include &quot;ES_Configure.h&quot;
+// This gets us the prototype for ES_PostAll
+#include &quot;ES_Framework.h&quot;
+// this will get us the structure definition for events, which we will need
+// in order to post events in response to detecting events
+#include &quot;ES_Events.h&quot;
+// if you want to use distribution lists then you need those function
+// definitions too.
+#include &quot;ES_PostList.h&quot;
+// This include will pull in all of the headers from the service modules
+// providing the prototypes for all of the post functions
+#include &quot;ES_ServiceHeaders.h&quot;
+// this test harness for the framework references the serial routines that
+// are defined in ES_Port.c
+#include &quot;ES_Port.h&quot;
+// include our own prototypes to insure consistency between header &amp;
+// actual functionsdefinition
+#include &quot;EventCheckers.h&quot;
+#include &quot;AnalogInputs.h&quot;
+#include &lt;xc.h&gt;
+
+// This is the event checking function sample. It is not intended to be
+// included in the module. It is only here as a sample to guide you in writing
+// your own event checkers
+#if 0
+/****************************************************************************
+ Function
+   Check4Lock
+ Parameters
+   None
+ Returns
+   bool: true if a new event was detected
+ Description
+   Sample event checker grabbed from the simple lock state machine example
+ Notes
+   will not compile, sample only
+ Author
+   J. Edward Carryer, 08/06/13, 13:48
+****************************************************************************/
+bool Check4Lock(void)
+{
+  static uint8_t  LastPinState = 0;
+  uint8_t         CurrentPinState;
+  bool            ReturnVal = false;
+
+  CurrentPinState = LOCK_PIN;
+  // check for pin high AND different from last time
+  // do the check for difference first so that you don&#x27;t bother with a test
+  // of a port/variable that is not going to matter, since it hasn&#x27;t changed
+  if ((CurrentPinState != LastPinState) &amp;&amp;
+      (CurrentPinState == LOCK_PIN_HI)) // event detected, so post detected event
+  {
+    ES_Event ThisEvent;
+    ThisEvent.EventType   = ES_LOCK;
+    ThisEvent.EventParam  = 1;
+    // this could be any of the service post functions, ES_PostListx or
+    // ES_PostAll functions
+    ES_PostAll(ThisEvent);
+    ReturnVal = true;
+  }
+  LastPinState = CurrentPinState; // update the state for next time
+
+  return ReturnVal;
+}
+
+#endif
+
+/****************************************************************************
+ Function
+   Check4Keystroke
+ Parameters
+   None
+ Returns
+   bool: true if a new key was detected &amp; posted
+ Description
+   checks to see if a new key from the keyboard is detected and, if so,
+   retrieves the key and posts an ES_NewKey event to TestHarnessService0
+ Notes
+   The functions that actually check the serial hardware for characters
+   and retrieve them are assumed to be in ES_Port.c
+   Since we always retrieve the keystroke when we detect it, thus clearing the
+   hardware flag that indicates that a new key is ready this event checker
+   will only generate events on the arrival of new characters, even though we
+   do not internally keep track of the last keystroke that we retrieved.
+ Author
+   J. Edward Carryer, 08/06/13, 13:48
+****************************************************************************/
+bool Check4Keystroke(void)
+{
+  if (IsNewKeyReady())   // new key waiting?
+  {
+    ES_Event_t ThisEvent;
+    ThisEvent.EventType   = ES_NEW_KEY;
+    ThisEvent.EventParam  = GetNewKey();
+    ES_PostAll(ThisEvent);
+    return true;
+  }
+  return false;
+}
+
+/***************************************************************************
+ Input helpers (pins from the schematic)
+   45s button RA2 (pin 9), 60s button RA3 (pin 10), 75s button RA4 (pin 12).
+   Each button connects its pin to ground, so the internal pull-ups are on
+   and a pressed button reads 0.
+   The food start-spot Hall sensor (RB13 / AN11) is read in AnalogInputs.c.
+***************************************************************************/
+#define DEBOUNCE_MS             20
+#define BUTTON_PINS             ((1u &lt;&lt; 2) | (1u &lt;&lt; 3) | (1u &lt;&lt; 4))   // RA2, RA3, RA4
+
+void InitTimeButtons(void)
+{
+  TRISASET = BUTTON_PINS;         // inputs (RA2 to RA4 have no analog function)
+  CNPUASET = BUTTON_PINS;         // pull-ups
+}
+
+// true when the hall sensor sees the food at the start position
+static bool readFoodSensor(void)
+{
+  return IsFoodAtStart();
+}
+
+// bit 0 = time button 1, bit 1 = button 2, bit 2 = button 3; 1 = pressed
+static uint8_t readTimeButtons(void)
+{
+  uint8_t Pressed = 0;
+  if (!PORTAbits.RA2) Pressed |= 0x01;   // 45 s
+  if (!PORTAbits.RA3) Pressed |= 0x02;   // 60 s
+  if (!PORTAbits.RA4) Pressed |= 0x04;   // 75 s
+  return Pressed;
+}
+
+/****************************************************************************
+ Function
+   Check4FoodSensor
+ Description
+   Watches the hall sensor at the food&#x27;s start position. Posts
+   ES_FOOD_REMOVED to GameService when the food is lifted off, and
+   ES_FOOD_PLACED when it is put back. Owner: game-logic.
+****************************************************************************/
+bool Check4FoodSensor(void)
+{
+  static bool lastReported = false;
+  bool present = readFoodSensor();
+
+  if (present == lastReported) {
+    return false;
+  }
+
+  ES_Event_t event = {
+    present ? ES_FOOD_PLACED : ES_FOOD_REMOVED,
+    0
+  };
+
+  if (!PostGameService(event)) {
+    return false;
+  }
+
+  lastReported = present;
+  return true;
+}
+
+/****************************************************************************
+ Function
+   Check4TimeButtons
+ Description
+   Debounces the three time buttons and posts ES_TIME_SELECTED to GameService
+   with EventParam = difficulty: 1 = 75s/easy, 2 = 60s/medium, 3 = 45s/hard.
+   Owner: game-logic.
+****************************************************************************/
+bool Check4TimeButtons(void)
+{
+  static uint8_t LastReading = 0;
+  static uint8_t StableState = 0;
+  static uint16_t LastChangeTime = 0;
+  uint8_t Reading = readTimeButtons();
+  uint16_t Now = ES_Timer_GetTime();
+  bool ReturnVal = false;
+
+  if (Reading != LastReading)
+  {
+    LastReading = Reading;
+    LastChangeTime = Now;
+  }
+  else if ((Reading != StableState) &amp;&amp; ((uint16_t)(Now - LastChangeTime) &gt;= DEBOUNCE_MS))
+  {
+    uint8_t NewlyPressed = Reading &amp; (uint8_t)(~StableState);
+    StableState = Reading;
+    if (NewlyPressed)
+    {
+      ES_Event_t ThisEvent;
+      ThisEvent.EventType = ES_TIME_SELECTED;
+      ThisEvent.EventParam = (NewlyPressed &amp; 0x01) ? 3 : ((NewlyPressed &amp; 0x02) ? 2 : 1);
+      PostGameService(ThisEvent);
+      ReturnVal = true;
+    }
+  }
+  return ReturnVal;
+}
+</code></pre></main>
+<footer><div><strong>Karl’s Kitchen</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div><div><a href="../downloads.html">Files &amp; source notes</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">Team repository</a><p>Report draft · November 28, 2026<br>Firmware snapshot <a href="https://github.com/Odysseyc/ME218A-2026-Project/tree/dbec30d1433cb643a18c00ec5f02542090550f6f"><code>dbec30d</code></a></p></div></footer>
+<script src="../assets/site.js" defer></script></body></html>

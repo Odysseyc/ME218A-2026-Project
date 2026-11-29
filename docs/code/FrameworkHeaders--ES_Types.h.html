@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ES_Types.h · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
+<meta name="theme-color" content="#17222c"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">K<span>K</span></span><span>Karl’s Kitchen<small>ME218A · Team 3 · Fall 2026</small></span></a><nav aria-label="Main navigation"><a href="../index.html">Overview</a><a href="../hardware.html">Hardware</a><a href="../software.html" aria-current="page">Software</a><a href="../bom.html">BOM</a><a href="../wisdom.html">Gems of Wisdom</a></nav></div></header>
+<main id="main"><div class="page-head"><p class="eyebrow">Code listing</p><h1>ES_Types.h</h1><p class="lead">FrameworkHeaders/ES_Types.h · source revision dbec30d</p></div><p><a href="../software.html">Software overview</a> · <a href="../source/FrameworkHeaders/ES_Types.h.txt">Plain text</a> · <a href="https://github.com/Odysseyc/ME218A-2026-Project/blob/dbec30d1433cb643a18c00ec5f02542090550f6f/FrameworkHeaders/ES_Types.h">View on GitHub</a></p><pre><code>/****************************************************************************
+ Module
+     ES_Types.h
+ Description
+     header file to provide generally used types for the Events  &amp; Services
+     Framework. Most of these come from stdint.h, and stdbool.h on compilers
+     that support C99
+ Notes
+
+ History
+ When           Who     What/Why
+ -------------- ---     --------
+ 08/05/13 14:24 jec      converted to take advantage of C99 compilers if avail
+                         and if not to define the subset that we use.
+ 10/17/11 07:49 jec      new header to match the rest of the framework
+ 08/09/11 09:30 jec      started coding
+*****************************************************************************/
+#ifndef ES_TYPES_H
+#define ES_TYPES_H
+
+/* Standard ANSI  99 C types for exact integer sizes*/
+#ifdef COMPILER_IS_C99
+#include &lt;stdint.h&gt;
+#else  /* use the open source version included with ES framework */
+#include &quot;stdint.h&quot;
+#endif
+
+/* Standard ANSI  99 C types for booleans, true &amp; false*/
+/* must come after stdint.h because the emulation uses uint8_t */
+#ifdef COMPILER_IS_C99
+#include &lt;stdbool.h&gt;
+#else   // provide C99 compliant definitions
+#include &quot;stdbool.h&quot;
+#endif
+
+#endif /* ES_TYPES_H */
+</code></pre></main>
+<footer><div><strong>Karl’s Kitchen</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div><div><a href="../downloads.html">Files &amp; source notes</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">Team repository</a><p>Report draft · November 28, 2026<br>Firmware snapshot <a href="https://github.com/Odysseyc/ME218A-2026-Project/tree/dbec30d1433cb643a18c00ec5f02542090550f6f"><code>dbec30d</code></a></p></div></footer>
+<script src="../assets/site.js" defer></script></body></html>

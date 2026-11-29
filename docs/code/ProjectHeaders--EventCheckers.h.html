@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EventCheckers.h · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
+<meta name="theme-color" content="#17222c"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">K<span>K</span></span><span>Karl’s Kitchen<small>ME218A · Team 3 · Fall 2026</small></span></a><nav aria-label="Main navigation"><a href="../index.html">Overview</a><a href="../hardware.html">Hardware</a><a href="../software.html" aria-current="page">Software</a><a href="../bom.html">BOM</a><a href="../wisdom.html">Gems of Wisdom</a></nav></div></header>
+<main id="main"><div class="page-head"><p class="eyebrow">Code listing</p><h1>EventCheckers.h</h1><p class="lead">ProjectHeaders/EventCheckers.h · source revision dbec30d</p></div><p><a href="../software.html">Software overview</a> · <a href="../source/ProjectHeaders/EventCheckers.h.txt">Plain text</a> · <a href="https://github.com/Odysseyc/ME218A-2026-Project/blob/dbec30d1433cb643a18c00ec5f02542090550f6f/ProjectHeaders/EventCheckers.h">View on GitHub</a></p><pre><code>/****************************************************************************
+ Module
+     EventCheckers.h
+ Description
+     header file for the event checking functions
+ Notes
+
+ History
+ When           Who     What/Why
+ -------------- ---     --------
+ 10/18/15 11:50 jec      added #include for stdint &amp; stdbool
+ 08/06/13 14:37 jec      started coding
+*****************************************************************************/
+
+#ifndef EventCheckers_H
+#define EventCheckers_H
+
+// the common headers for C99 types
+#include &lt;stdint.h&gt;
+#include &lt;stdbool.h&gt;
+
+// prototypes for event checkers
+
+bool Check4Keystroke(void);
+bool Check4FoodSensor(void);    // hall sensor at the food start position (game-logic branch)
+bool Check4TimeButtons(void);   // 30 / 45 / 60 second buttons (game-logic branch)
+void InitTimeButtons(void);     // call once from main(): button pins and pull-ups
+
+#endif /* EventCheckers_H */
+</code></pre></main>
+<footer><div><strong>Karl’s Kitchen</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div><div><a href="../downloads.html">Files &amp; source notes</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">Team repository</a><p>Report draft · November 28, 2026<br>Firmware snapshot <a href="https://github.com/Odysseyc/ME218A-2026-Project/tree/dbec30d1433cb643a18c00ec5f02542090550f6f"><code>dbec30d</code></a></p></div></footer>
+<script src="../assets/site.js" defer></script></body></html>

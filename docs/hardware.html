@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hardware &amp; mechanical design · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
+<meta name="theme-color" content="#17222c"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">K<span>K</span></span><span>Karl’s Kitchen<small>ME218A · Team 3 · Fall 2026</small></span></a><nav aria-label="Main navigation"><a href="index.html">Overview</a><a href="hardware.html" aria-current="page">Hardware</a><a href="software.html">Software</a><a href="bom.html">BOM</a><a href="wisdom.html">Gems of Wisdom</a></nav></div></header>
+<main id="main"><div class="page-head"><p class="eyebrow">Build documentation</p><h1>Hardware, from signals to motion.</h1><p class="lead">A PIC32 coordinates magnetic sensing, two DC motors, an LED chain, and two matrix displays.</p></div><div class="toc"><a href="#circuits">Circuits</a><a href="#signals">Pin map</a><a href="#mechanics">Mechanical design</a></div>
+<section class="section" id="circuits"><h2>Electrical schematics</h2><p>The two-sheet design combines the main electronics with the DC motor driver, encoder interface, and programming selectors.</p><div class="actions"><a class="button" href="downloads/team-schematic-nov16.pdf">Download schematic PDF</a><a class="button secondary" href="downloads/kicad-source-nov16.zip">Editable KiCad files</a></div><div class="schematics"><figure class=""><a href="assets/schematic-page-1.png"><img src="assets/schematic-page-1.png" alt="Core electronics schematic, sheet one" loading="lazy"></a><figcaption>Core electronics · PIC32, Hall inputs, displays, buttons, and power.</figcaption></figure><figure class=""><a href="assets/schematic-page-2.png"><img src="assets/schematic-page-2.png" alt="Actuator schematic, sheet two" loading="lazy"></a><figcaption>Actuators · L298N, encoder dividers, programming selectors, and potentiometer.</figcaption></figure></div><aside class="note"><strong>Drawing corrections to carry into the final schematic.</strong> These November 16 drawings (DRAFT 6) show PIC → U6 → U5. The committed code expects PIC → U5 (bell, plate and button LEDs) → U6 (pickup LEDs and motor direction). The original button labels also read 30/45/60; the firmware uses hard 45 / medium 60 / easy 75. The pin map below follows the code. Verify the installed 595 variant and supply; these downloads are dated design references, not a certified as-built circuit.</aside></section><section class="section" id="signals"><h2>Signal connections</h2><p>Physical pin numbers refer to the 28-pin PIC32MX170F256B. Motor power and logic supplies share a common ground.</p><table>
+<thead>
+<tr>
+  <th style="text-align:right;">PIC pin</th>
+  <th>Port/function</th>
+  <th>Connection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right;">2</td>
+  <td>RA0 / AN0</td>
+  <td>South plate Hall output</td>
+</tr>
+<tr>
+  <td style="text-align:right;">3</td>
+  <td>RA1 / AN1</td>
+  <td>West plate Hall output</td>
+</tr>
+<tr>
+  <td style="text-align:right;">4</td>
+  <td>RB0 / INT1</td>
+  <td>Plate encoder A (shared with PGED1 programming path)</td>
+</tr>
+<tr>
+  <td style="text-align:right;">5</td>
+  <td>RB1</td>
+  <td>Plate encoder B (shared with PGEC1 programming path)</td>
+</tr>
+<tr>
+  <td style="text-align:right;">6</td>
+  <td>RB2 / AN4</td>
+  <td>North plate Hall output</td>
+</tr>
+<tr>
+  <td style="text-align:right;">7</td>
+  <td>RB3 / AN5</td>
+  <td>East plate Hall output</td>
+</tr>
+<tr>
+  <td style="text-align:right;">9</td>
+  <td>RA2</td>
+  <td>Physical 45-second / Hard button to ground</td>
+</tr>
+<tr>
+  <td style="text-align:right;">10</td>
+  <td>RA3</td>
+  <td>Physical 60-second / Medium button to ground</td>
+</tr>
+<tr>
+  <td style="text-align:right;">11</td>
+  <td>RB4 / SPI1 SS</td>
+  <td>Matrix chip-select output</td>
+</tr>
+<tr>
+  <td style="text-align:right;">12</td>
+  <td>RA4</td>
+  <td>Physical 75-second / Easy button to ground</td>
+</tr>
+<tr>
+  <td style="text-align:right;">14</td>
+  <td>RB5 / SPI1 SDO</td>
+  <td>Matrix data output</td>
+</tr>
+<tr>
+  <td style="text-align:right;">15</td>
+  <td>RB6 / U1RX</td>
+  <td>Serial adapter TX → PIC RX</td>
+</tr>
+<tr>
+  <td style="text-align:right;">16</td>
+  <td>RB7 / U1TX</td>
+  <td>PIC TX → serial adapter RX</td>
+</tr>
+<tr>
+  <td style="text-align:right;">17</td>
+  <td>RB8</td>
+  <td>First 595 SER/data pin 14</td>
+</tr>
+<tr>
+  <td style="text-align:right;">18</td>
+  <td>RB9</td>
+  <td>Both 595 SRCLK pins 11</td>
+</tr>
+<tr>
+  <td style="text-align:right;">21</td>
+  <td>RB10</td>
+  <td>Both 595 RCLK/latch pins 12</td>
+</tr>
+<tr>
+  <td style="text-align:right;">22</td>
+  <td>RB11 / OC2</td>
+  <td>L298N ENA, dispenser PWM</td>
+</tr>
+<tr>
+  <td style="text-align:right;">23</td>
+  <td>RB12 / AN12</td>
+  <td>Pot wiper</td>
+</tr>
+<tr>
+  <td style="text-align:right;">24</td>
+  <td>RB13 / AN11</td>
+  <td>Pickup Hall output</td>
+</tr>
+<tr>
+  <td style="text-align:right;">25</td>
+  <td>RB14 / SPI1 clock</td>
+  <td>Matrix clock</td>
+</tr>
+<tr>
+  <td style="text-align:right;">26</td>
+  <td>RB15 / OC1</td>
+  <td>L298N ENB, plate PWM</td>
+</tr>
+</tbody>
+</table>
+
+<p>First 595: QA buzzer, QB North, QC East, QD South, QE West, QF/QG/QH button LEDs. Its QH&#8217; output pin 9 feeds the next 595&#8217;s SER pin 14. Second 595: QA–QE pickup LEDs; QF (pin 5) → L298N IN3; QG (pin 6) → IN4; QH unused. Dispenser direction is fixed by L298N IN1=3.3 V and IN2=GND. Both H-bridge enable jumpers must be removed for PIC control.</p>
+
+<p>Firmware serial uses 115200 baud, 8 data bits, no parity, 1 stop bit, U1RX on RB6 and U1TX on RB7. <code>USE_RB2_3</code> is commented out; do not publish the inactive alternative mapping.</p>
+</section><section class="section" id="mechanics"><h2>Mechanical design</h2><p>The enclosure uses laser-cut panels and printed mounting and dispensing parts. These drawings are generated from the shared CAD in millimetres. Dimensions describe the design files, not a new measurement of the assembled prototype.</p><figure class=""><a href="assets/assembly-dimensions.svg"><img src="assets/assembly-dimensions.svg" alt="Orthographic assembly views with overall CAD dimensions" loading="lazy"></a><figcaption>Assembly envelope and relative scale from the STEP model.</figcaption></figure><figure class=""><a href="assets/panel-dimensions.svg"><img src="assets/panel-dimensions.svg" alt="Laser-cut panel outlines and dimensions in millimetres" loading="lazy"></a><figcaption>Laser-cut panel dimensions from the DXF files.</figcaption></figure><figure class=""><a href="assets/actuator-mechanics.svg"><img src="assets/actuator-mechanics.svg" alt="Plate and dispenser mechanism components with dimensions" loading="lazy"></a><figcaption>Motor and dispenser parts from the shared CAD.</figcaption></figure><div class="actions"><a class="button" href="downloads/mechanical-drawings.pdf">Dimensioned drawing PDF</a><a class="button secondary" href="downloads/mechanical-cad.zip">Download DXF / STL / STEP</a></div></section></main>
+<footer><div><strong>Karl’s Kitchen</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div><div><a href="downloads.html">Files &amp; source notes</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">Team repository</a><p>Report draft · November 28, 2026<br>Firmware snapshot <a href="https://github.com/Odysseyc/ME218A-2026-Project/tree/dbec30d1433cb643a18c00ec5f02542090550f6f"><code>dbec30d</code></a></p></div></footer>
+<script src="assets/site.js" defer></script></body></html>

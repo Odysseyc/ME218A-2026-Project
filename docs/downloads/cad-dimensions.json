@@ -1,0 +1,199 @@
+{
+  "description": "Measured from source CAD geometry, not physical prototype. STEP units explicitly millimetres. No material thickness or fit allowances are inferred.",
+  "assembly_overall_mm": [
+    490.0,
+    435.0,
+    330.0
+  ],
+  "sources": {
+    "Karls_Kitchen_assembly.step": {
+      "source": "CAD/step_parts/Karls_Kitchen_assembly.step",
+      "sha256": "f078cd622d67bfc8b0034f79322a29bb40a16c71da4a6e8e681e4e2065306ae7",
+      "units": "mm",
+      "minimum": [
+        -5.0,
+        0.0,
+        0.0
+      ],
+      "maximum": [
+        485.0,
+        435.0,
+        330.0
+      ],
+      "size": [
+        490.0,
+        435.0,
+        330.0
+      ],
+      "method": "OpenCASCADE STEP import with representation transforms; BRepBndLib.AddOptimal(shape,useTriangulation=False,useShapeTolerance=False)"
+    },
+    "deck.dxf": {
+      "source": "CAD/laser_dxf/deck.dxf",
+      "sha256": "bd5ed4e2e87e1f7a2100fafbe2c942a56dc31d04bb8780fe9c3cc260f84c1f25",
+      "units": "mm ($INSUNITS=4)",
+      "minimum": [
+        0.0,
+        0.0
+      ],
+      "maximum": [
+        480.0,
+        426.2
+      ],
+      "size": [
+        480.0,
+        426.2
+      ],
+      "method": "ezdxf bbox.extents over complete modelspace"
+    },
+    "side_left.dxf": {
+      "source": "CAD/laser_dxf/side_left.dxf",
+      "sha256": "ecf8c38921436a7d16ac3694295df85af387c17319df096daf81b8fb9e555488",
+      "units": "mm ($INSUNITS=4)",
+      "minimum": [
+        2.1094237467877322e-16,
+        2.1094237467878496e-16
+      ],
+      "maximum": [
+        426.2,
+        327.6
+      ],
+      "size": [
+        426.2,
+        327.6
+      ],
+      "method": "ezdxf bbox.extents over complete modelspace"
+    },
+    "control_panel.dxf": {
+      "source": "CAD/laser_dxf/control_panel.dxf",
+      "sha256": "d69af5ea13d6cda2434d72eb45b43da3084e6156f0a96d18182a11142fbc9bc6",
+      "units": "mm ($INSUNITS=4)",
+      "minimum": [
+        0.0,
+        2.1094237467877944e-16
+      ],
+      "maximum": [
+        148.59999999999997,
+        237.60000000000002
+      ],
+      "size": [
+        148.59999999999997,
+        237.60000000000002
+      ],
+      "method": "ezdxf bbox.extents over complete modelspace"
+    },
+    "back.dxf": {
+      "source": "CAD/laser_dxf/back.dxf",
+      "sha256": "8e82f68278462edfe8d0e19c3d47780839691e5d71c2482ec21756e18ec63442",
+      "units": "mm ($INSUNITS=4)",
+      "minimum": [
+        0.0,
+        2.1094237467878101e-16
+      ],
+      "maximum": [
+        472.4,
+        317.8
+      ],
+      "size": [
+        472.4,
+        317.8
+      ],
+      "method": "ezdxf bbox.extents over complete modelspace"
+    },
+    "print_plate_motor_mount.step": {
+      "source": "CAD/step_parts/print_plate_motor_mount.step",
+      "sha256": "f42597e0540fd199a05908355e14b384395fc9afed2bb044500138c9b9b9cbea",
+      "units": "mm",
+      "minimum": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maximum": [
+        64.0,
+        64.0,
+        28.0
+      ],
+      "size": [
+        64.0,
+        64.0,
+        28.0
+      ],
+      "method": "OpenCASCADE STEP import with representation transforms; BRepBndLib.AddOptimal(shape,useTriangulation=False,useShapeTolerance=False)"
+    },
+    "print_plate_hub.step": {
+      "source": "CAD/step_parts/print_plate_hub.step",
+      "sha256": "1f888bb01799171ef1c72d161996a99d95ec75c25801c09d7cc4ea9538251323",
+      "units": "mm",
+      "minimum": [
+        1.1686097468332243e-15,
+        1.1686097468332243e-15,
+        -5.936819993047942e-15
+      ],
+      "maximum": [
+        40.0000002,
+        40.0000002,
+        12.000000199999999
+      ],
+      "size": [
+        40.0000002,
+        40.0000002,
+        12.000000200000004
+      ],
+      "method": "OpenCASCADE STEP import with representation transforms; BRepBndLib.AddOptimal(shape,useTriangulation=False,useShapeTolerance=False)"
+    },
+    "print_disp_wheel.step": {
+      "source": "CAD/step_parts/print_disp_wheel.step",
+      "sha256": "c279df005893518ebee86f9131dd5394cd84e10a37f6b229118c52c5f9c35414",
+      "units": "mm",
+      "minimum": [
+        0.0,
+        0.0,
+        -5.936819993047942e-15
+      ],
+      "maximum": [
+        132.0,
+        132.0,
+        24.000000200000002
+      ],
+      "size": [
+        132.0,
+        132.0,
+        24.00000020000001
+      ],
+      "method": "OpenCASCADE STEP import with representation transforms; BRepBndLib.AddOptimal(shape,useTriangulation=False,useShapeTolerance=False)"
+    },
+    "print_disp_base.step": {
+      "source": "CAD/step_parts/print_disp_base.step",
+      "sha256": "3caa0e66b807fcb604e52816886478b3d85f49b24816873047453d7a24511a3b",
+      "units": "mm",
+      "minimum": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maximum": [
+        144.0,
+        144.0,
+        82.0
+      ],
+      "size": [
+        144.0,
+        144.0,
+        82.0
+      ],
+      "method": "OpenCASCADE STEP import with representation transforms; BRepBndLib.AddOptimal(shape,useTriangulation=False,useShapeTolerance=False)"
+    }
+  },
+  "generated_files": [
+    "actuator-mechanics.png",
+    "actuator-mechanics.svg",
+    "assembly-dimensions.png",
+    "assembly-dimensions.svg",
+    "assembly-isometric.png",
+    "cad-dimensions.json",
+    "mechanical-drawings.pdf",
+    "panel-dimensions.png",
+    "panel-dimensions.svg"
+  ],
+  "assembly_render": "OpenCASCADE tessellation of Karls_Kitchen_assembly.step, rendered with VTK depth buffer; geometry unmodified."
+}

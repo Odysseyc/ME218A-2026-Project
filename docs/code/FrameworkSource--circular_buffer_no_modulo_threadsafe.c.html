@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>circular_buffer_no_modulo_threadsafe.c · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
+<meta name="theme-color" content="#17222c"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">K<span>K</span></span><span>Karl’s Kitchen<small>ME218A · Team 3 · Fall 2026</small></span></a><nav aria-label="Main navigation"><a href="../index.html">Overview</a><a href="../hardware.html">Hardware</a><a href="../software.html" aria-current="page">Software</a><a href="../bom.html">BOM</a><a href="../wisdom.html">Gems of Wisdom</a></nav></div></header>
+<main id="main"><div class="page-head"><p class="eyebrow">Code listing</p><h1>circular_buffer_no_modulo_threadsafe.c</h1><p class="lead">FrameworkSource/circular_buffer_no_modulo_threadsafe.c · source revision dbec30d</p></div><p><a href="../software.html">Software overview</a> · <a href="../source/FrameworkSource/circular_buffer_no_modulo_threadsafe.c.txt">Plain text</a> · <a href="https://github.com/Odysseyc/ME218A-2026-Project/blob/dbec30d1433cb643a18c00ec5f02542090550f6f/FrameworkSource/circular_buffer_no_modulo_threadsafe.c">View on GitHub</a></p><pre><code>#define NDEBUG
+// This code comes from 
+// https://github.com/embeddedartistry/embedded-resources/tree/master/examples/c/circular_buffer 
+// It was published under the Creative Commons 0 License: free use 
+
+
+#include &lt;stdlib.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stddef.h&gt;
+#include &lt;assert.h&gt;
+
+#include &quot;circular_buffer.h&quot;
+
+// The definition of our circular buffer structure is hidden from the user
+struct circular_buf_t {
+  uint8_t * buffer;
+	size_t head;
+	size_t tail;
+	size_t max; //of the buffer
+};
+
+// an array of buffer structures that we use to allow static memory allocation
+circular_buf_t frameworkCircularBuffers[MAX_CIRC_BUFFERS];
+uint8_t numBuffersAllocated = 0;
+
+#pragma mark - Private Functions -
+
+static void advance_pointer(cbuf_handle_t cbuf)
+{
+	assert(cbuf);
+
+	if(circular_buf_full(cbuf))
+  {
+    if(++(cbuf-&gt;tail) == cbuf-&gt;max)
+    {
+      cbuf-&gt;tail = 0;
+    }
+  }
+
+  if(++(cbuf-&gt;head) == cbuf-&gt;max)
+	{
+		cbuf-&gt;head = 0;
+	}
+}
+
+static void retreat_pointer(cbuf_handle_t cbuf)
+{
+	assert(cbuf);
+
+	if(++(cbuf-&gt;tail) == cbuf-&gt;max)
+	{
+		cbuf-&gt;tail = 0;
+	}
+}
+
+#pragma mark - APIs -
+
+cbuf_handle_t circular_buf_init(uint8_t* buffer, size_t size)
+{
+	assert(buffer &amp;&amp; size &gt; 1);
+
+	// buf_handle_t cbuf = malloc(sizeof(circular_buf_t));
+  // The original code, above, malloc&#x27;d space, but I want a static allocation
+  // so we&#x27;ll use an array of structures and make sure that we don&#x27;t allocate
+  // more than we have room for.
+  
+	cbuf_handle_t cbuf = &amp;frameworkCircularBuffers[numBuffersAllocated];
+  numBuffersAllocated++;
+	assert(MAX_CIRC_BUFFERS &gt;= numBuffersAllocated);
+
+	cbuf-&gt;buffer = buffer;
+	cbuf-&gt;max = size;
+	circular_buf_reset(cbuf);
+
+	assert(circular_buf_empty(cbuf));
+
+	return cbuf;
+}
+
+// since we are using static buffers, we can&#x27;t free them
+#if 0
+void circular_buf_free(cbuf_handle_t cbuf)
+{
+	assert(cbuf);
+	free(cbuf);
+}
+#endif
+
+void circular_buf_reset(cbuf_handle_t cbuf)
+{
+  assert(cbuf);
+
+  cbuf-&gt;head = 0;
+  cbuf-&gt;tail = 0;
+}
+
+size_t circular_buf_size(cbuf_handle_t cbuf)
+{
+	assert(cbuf);
+
+	size_t size = cbuf-&gt;max;
+
+	if(!circular_buf_full(cbuf))
+	{
+		if(cbuf-&gt;head &gt;= cbuf-&gt;tail)
+		{
+			size = (cbuf-&gt;head - cbuf-&gt;tail);
+		}
+		else
+		{
+			size = (cbuf-&gt;max + cbuf-&gt;head - cbuf-&gt;tail);
+		}
+
+	}
+
+	return size;
+}
+
+size_t circular_buf_capacity(cbuf_handle_t cbuf)
+{
+	assert(cbuf);
+
+	return cbuf-&gt;max;
+}
+
+void circular_buf_put(cbuf_handle_t cbuf, uint8_t data)
+{
+	assert(cbuf &amp;&amp; cbuf-&gt;buffer);
+
+  cbuf-&gt;buffer[cbuf-&gt;head] = data;
+
+  advance_pointer(cbuf);
+}
+
+int circular_buf_put2(cbuf_handle_t cbuf, uint8_t data)
+{
+  int r = -1;
+
+  assert(cbuf &amp;&amp; cbuf-&gt;buffer);
+
+  if(!circular_buf_full(cbuf))
+  {
+    cbuf-&gt;buffer[cbuf-&gt;head] = data;
+    advance_pointer(cbuf);
+    r = 0;
+  }
+
+  return r;
+}
+
+int circular_buf_get(cbuf_handle_t cbuf, uint8_t * data)
+{
+  assert(cbuf &amp;&amp; data &amp;&amp; cbuf-&gt;buffer);
+
+  int r = -1;
+
+  if(!circular_buf_empty(cbuf))
+  {
+    *data = cbuf-&gt;buffer[cbuf-&gt;tail];
+    retreat_pointer(cbuf);
+
+    r = 0;
+  }
+
+  return r;
+}
+
+bool circular_buf_empty(cbuf_handle_t cbuf)
+{
+	assert(cbuf);
+
+  return cbuf-&gt;head == cbuf-&gt;tail;
+}
+
+bool circular_buf_full(circular_buf_t* cbuf)
+{
+	// We need to handle the wraparound case
+	size_t head = cbuf-&gt;head + 1;
+	if(head == cbuf-&gt;max)
+	{
+		head = 0;
+	}
+
+	return head == cbuf-&gt;tail;
+}</code></pre></main>
+<footer><div><strong>Karl’s Kitchen</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div><div><a href="../downloads.html">Files &amp; source notes</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">Team repository</a><p>Report draft · November 28, 2026<br>Firmware snapshot <a href="https://github.com/Odysseyc/ME218A-2026-Project/tree/dbec30d1433cb643a18c00ec5f02542090550f6f"><code>dbec30d</code></a></p></div></footer>
+<script src="../assets/site.js" defer></script></body></html>

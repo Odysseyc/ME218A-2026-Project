@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ActuatorService.c · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
+<meta name="theme-color" content="#17222c"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">K<span>K</span></span><span>Karl’s Kitchen<small>ME218A · Team 3 · Fall 2026</small></span></a><nav aria-label="Main navigation"><a href="../index.html">Overview</a><a href="../hardware.html">Hardware</a><a href="../software.html" aria-current="page">Software</a><a href="../bom.html">BOM</a><a href="../wisdom.html">Gems of Wisdom</a></nav></div></header>
+<main id="main"><div class="page-head"><p class="eyebrow">Code listing</p><h1>ActuatorService.c</h1><p class="lead">ProjectSource/ActuatorService.c · source revision dbec30d</p></div><p><a href="../software.html">Software overview</a> · <a href="../source/ProjectSource/ActuatorService.c.txt">Plain text</a> · <a href="https://github.com/Odysseyc/ME218A-2026-Project/blob/dbec30d1433cb643a18c00ec5f02542090550f6f/ProjectSource/ActuatorService.c">View on GitHub</a></p><pre><code>/****************************************************************************
+ Module
+   ActuatorService.c
+
+ Description
+   Makes the plate follow the potentiometer&#x27;s target position using its
+   encoder. Motor direction is sent through DisplayChainService.
+
+   Plate motor (L298N channel B):
+     ENB       RB15 / pin 26, OC1 PWM
+     IN3/IN4   second 74HC595 QF/QG
+     Encoder A RB0 / pin 4; encoder B RB1 / pin 5
+     Pot       RB12 / pin 23, read by AnalogInputs
+   Dispenser (L298N channel A): ENA RB11 / pin 22, OC2 PWM;
+     IN1 = 3.3 V, IN2 = GND. Runs for 3.5 seconds after a win.
+
+ Notes
+   Follows the knob only during a game; aligns without moving at each start.
+   Keys: x stops both motors, a resumes the plate within a game, v status.
+   Timer2 supplies 1 kHz PWM; the position controller runs every 20 ms.
+   Waits for the encoder to stop changing before starting or reversing.
+   GameService sends ES_PLATE_START/STOP and ES_DISPENSE_TREAT on a win.
+
+ History
+ When           Who          What/Why
+ -------------- ---          --------
+ 11/09/26       ---          stub
+ 11/12/26       Christopher  plate motor test: start/stop, direction
+ 11/13/26       Christopher  pot direction control with a centre stop (tested)
+ 11/13/26       ---          integration: ENA/ENB on the schematic&#x27;s RB11 /
+                             RB15 with PWM, IN3/IN4 moved off RA0/RA1
+                             (Hall South / West) to spare 595 outputs, pot
+                             speed control, dispenser and ding; option for
+                             a servo dispenser
+****************************************************************************/
+/*----------------------------- Include Files -----------------------------*/
+#include &quot;../ProjectHeaders/ActuatorService.h&quot;
+
+#include &lt;xc.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;sys/attribs.h&gt;
+
+#include &quot;ES_Configure.h&quot;
+#include &quot;ES_Framework.h&quot;
+#include &quot;ES_Port.h&quot;
+#include &quot;ES_Timers.h&quot;
+#include &quot;terminal.h&quot;
+#include &quot;dbprintf.h&quot;
+#include &quot;AnalogInputs.h&quot;
+#include &quot;DisplayChainService.h&quot;
+
+/*----------------------------- Module Defines ----------------------------*/
+#define PWM_PERIOD_TICKS     19999u       // 1 kHz at 20 MHz
+#define DUTY_TO_OCRS(pct)    ((uint16_t)(((uint32_t)(PWM_PERIOD_TICKS + 1u) * (pct)) / 100u))
+
+#define PLATE_UPDATE_MS      20           // how often the plate follows the pot
+#define COUNTS_PER_CLOCKWISE_REV 681
+#define FOLLOW_POT_MIN          0
+#define FOLLOW_POT_MAX          1023
+#define FORWARD_COUNT_SIGN     -1     // Raw count sign when IN3 is high, IN4 low
+
+#define FOLLOW_MIN_DUTY       45u   // Running duty near the target
+#define FOLLOW_RUN_MAX_DUTY   50u   // Running duty far from the target
+#define FOLLOW_MAX_DUTY       60u   // Startup ceiling until movement is detected
+#define FOLLOW_DUTY_STEP  16u   // Rise by up to 16 percentage points per 20 ms
+
+#define STOP_BAND_COUNTS        4     // About 2 degrees
+#define RESTART_BAND_COUNTS     6     // About 3 degrees
+#define COAST_MS                60u
+
+#define DISPENSER_DUTY          100u
+#define DISPENSER_RUN_TICKS     3500u // 3.5 seconds on the 1 kHz Timer2
+
+#define OC_PPS_CODE          0b0101       // RPB15R = OC1; RPB11R = OC2
+#define DING_TIME_MS 400u
+
+
+typedef enum { DirStop = 0, DirForward = 1, DirReverse = 2 } MotorDirection_t;
+
+typedef enum {
+    Pickup, Holding, Coasting, AwaitDirection, Driving, Paused, PlateFault
+} FollowState;
+
+/*---------------------------- Module Functions ---------------------------*/
+static void updatePlate(uint16_t now);
+static void setPlateDuty(uint8_t duty);
+static void setDispenser(bool running);
+static void plateOff(FollowState next, uint16_t now);
+static void failPlate(const char *reason, uint16_t now);
+static unsigned scaledPot(uint16_t pot, unsigned fullScale);
+static int32_t targetFromPot(uint16_t pot);
+static void requestDirection(int sign);
+
+/*---------------------------- Module Variables ---------------------------*/
+static uint8_t MyPriority;
+static volatile int32_t encoderCount;
+static uint8_t CurrentDuty = 0;
+
+static FollowState followState = Paused;
+static bool gameActive = false;
+static bool referenceAligned = false;
+static bool dispenserReady = false;
+static volatile uint16_t dispenserTicksLeft;
+
+static const char *const followNames[] = {
+    &quot;match knob&quot;, &quot;holding&quot;, &quot;coasting&quot;, &quot;await 595&quot;,
+    &quot;driving&quot;, &quot;paused&quot;, &quot;fault&quot;
+};
+static const char *followReason = &quot;none&quot;;
+
+static uint16_t offSince;
+static uint16_t directionRequest;
+static int32_t previousPosition, driveStartPosition;
+static int driveSign;
+static bool movementSeen;
+
+static bool BellOn = false;
+static uint16_t BellStarted;
+
+
+/*------------------------------ Module Code ------------------------------*/
+static void updatePlate(uint16_t now)
+{
+    int32_t position = encoderCount;
+    int64_t moved = (int64_t)position - previousPosition;
+    previousPosition = position;
+    if (CurrentDuty == 0u &amp;&amp; moved != 0) {
+        offSince = now;
+    }
+
+    if (!gameActive || followState == Paused || followState == PlateFault) {
+        return;
+    }
+
+    uint16_t pot = GetPotReading();
+    // Wait for a valid first sample so a new game starts without a jump.
+    if (followState == Pickup &amp;&amp; !referenceAligned &amp;&amp; !TryGetPotReading(&amp;pot)) {
+        return;
+    }
+
+    int64_t error = (int64_t)targetFromPot(pot) - position;
+    int64_t distance = error &gt;= 0 ? error : -error;
+
+    // Align once per game without moving. Resume keeps the same reference.
+    if (followState == Pickup) {
+        if (!referenceAligned) {
+            int32_t startPosition = targetFromPot(pot);
+            uint32_t encoderEnabled = IEC0 &amp; _IEC0_INT1IE_MASK;
+
+            IEC0CLR = _IEC0_INT1IE_MASK;
+            encoderCount = startPosition;
+            previousPosition = startPosition;
+            IEC0SET = encoderEnabled;
+
+            referenceAligned = true;
+            offSince = now;
+            plateOff(Holding, now);
+        } else {
+            followState = Holding;
+        }
+        return;
+    }
+
+    // Stop near the target. Allow a little drift before restarting.
+    if (distance &lt;= STOP_BAND_COUNTS ||
+        (followState == Holding &amp;&amp; distance &lt;= RESTART_BAND_COUNTS)) {
+        plateOff(Holding, now);
+        return;
+    }
+
+    int sign = (error &gt; 0) ? 1 : -1;
+
+    if (followState == AwaitDirection &amp;&amp; sign == driveSign) {
+        // Retry the same request until the direction has been written.
+        ES_Event_t command = { ES_CHAIN_SET_MOTOR_DIR, directionRequest };
+        (void)PostDisplayChainService(command);
+        return;
+    }
+
+    // Wait for a quiet encoder window before starting or reversing.
+    if (followState != Driving || sign != driveSign ||
+        (CurrentDuty == 0u &amp;&amp; (uint16_t)(now - offSince) &lt; COAST_MS)) {
+        plateOff(Coasting, now);
+
+        if ((uint16_t)(now - offSince) &gt;= COAST_MS) {
+            requestDirection(sign);
+        }
+        return;
+    }
+
+    if (CurrentDuty == 0u) {
+        driveStartPosition = position;
+        movementSeen = false;
+    } else if (sign * ((int64_t)position - driveStartPosition) &gt;= 2) {
+        movementSeen = true;
+    }
+
+    // Request less PWM near the target and ramp up gradually.
+    unsigned scale = distance &lt; 90 ? (unsigned)distance : 90u;
+    unsigned duty = FOLLOW_MIN_DUTY +
+                scale * (FOLLOW_RUN_MAX_DUTY - FOLLOW_MIN_DUTY) / 90u;
+    // Ramp toward the maximum until the encoder confirms movement.
+    if (!movementSeen) {
+        duty = FOLLOW_MAX_DUTY;
+    }
+    if (duty &gt; CurrentDuty + FOLLOW_DUTY_STEP) {
+        duty = CurrentDuty + FOLLOW_DUTY_STEP;
+    }
+
+    setPlateDuty((uint8_t)duty);
+}
+
+void __ISR(_TIMER_2_VECTOR, IPL2SOFT) ActuatorTimerISR(void)
+{
+    IFS0CLR = _IFS0_T2IF_MASK;
+
+    if (dispenserTicksLeft != 0u &amp;&amp; --dispenserTicksLeft == 0u) {
+        OC2RS = 0;
+    }
+}
+
+static void plateOff(FollowState next, uint16_t now)
+{
+    if (CurrentDuty != 0u) {
+        offSince = now;
+    }
+    setPlateDuty(0);
+    followState = next;
+}
+
+static void failPlate(const char *reason, uint16_t now)
+{
+    uint8_t duty = CurrentDuty;
+    plateOff(PlateFault, now);
+    DB_printf(&quot;Plate fault: %s; count=%d target=%d duty=%u\n&quot;,
+              reason, (int)encoderCount, (int)targetFromPot(GetPotReading()),
+              (unsigned)duty);
+    followReason = reason;
+}
+
+static unsigned scaledPot(uint16_t pot, unsigned fullScale)
+{
+    if (pot &lt;= FOLLOW_POT_MIN) return 0;
+    if (pot &gt;= FOLLOW_POT_MAX) return fullScale;
+
+    unsigned span = FOLLOW_POT_MAX - FOLLOW_POT_MIN;
+    return ((uint32_t)(pot - FOLLOW_POT_MIN) * fullScale + span / 2u) / span;
+}
+
+static int32_t targetFromPot(uint16_t pot)
+{
+    int32_t counts = (int32_t)scaledPot(pot, (unsigned)abs(COUNTS_PER_CLOCKWISE_REV));
+    return COUNTS_PER_CLOCKWISE_REV &gt; 0 ? counts : -counts;
+}
+
+static void requestDirection(int sign)
+{
+    // Number each request so an old reply cannot start the motor.
+    uint8_t tag = (uint8_t)((directionRequest &gt;&gt; 8) + 1u);
+    if (tag == 0u) {
+        tag = 1u;
+    }
+
+    MotorDirection_t dir = (sign == FORWARD_COUNT_SIGN) ? DirForward : DirReverse;
+    directionRequest = ((uint16_t)tag &lt;&lt; 8) | (uint16_t)dir;
+
+    ES_Event_t command = { ES_CHAIN_SET_MOTOR_DIR, directionRequest };
+    if (!PostDisplayChainService(command)) {
+        return; // Try again on the next control tick.
+    }
+
+    driveSign = sign;
+    followState = AwaitDirection;
+}
+
+void __ISR(_EXTERNAL_1_VECTOR, IPL2SOFT) PlateEncoderISR(void)
+{
+    IFS0CLR = _IFS0_INT1IF_MASK;
+
+    // A just rose. B tells us which direction the shaft was turning.
+    if ((PORTB &amp; (1u &lt;&lt; 1)) != 0u) {
+        if (encoderCount &lt; INT32_MAX) {
+            encoderCount++;
+        }
+    } else if (encoderCount &gt; -INT32_MAX) {
+        encoderCount--;
+    }
+}
+
+bool InitActuatorService(uint8_t Priority)
+{
+    ES_Event_t init = { ES_INIT, 0 };
+    const uint32_t motorEnables = (1u &lt;&lt; 11) | (1u &lt;&lt; 15);
+    const uint32_t encoderPins  = (1u &lt;&lt; 0)  | (1u &lt;&lt; 1);
+
+    MyPriority = Priority;
+
+    // Hold ENA (pin 22) and ENB (pin 26) low.
+    LATBCLR = motorEnables;
+    ANSELBCLR = (1u &lt;&lt; 15);
+    TRISBCLR = motorEnables;
+
+    // Read encoder A on RB0 (pin 4) and B on RB1 (pin 5).
+    TRISBSET = encoderPins;
+    ANSELBCLR = encoderPins;
+    IEC0CLR = _IEC0_INT1IE_MASK;   // Keep INT1 off during setup
+    encoderCount = 0;
+
+    INT1R = 2u;                    // Connect RB0 (encoder A) to INT1
+    INTCONbits.INT1EP = 1;         // Trigger on a rising edge
+    IPC1bits.INT1IP = 2;           // Match IPL2 in the handler above
+    IPC1bits.INT1IS = 0;
+    IFS0CLR = _IFS0_INT1IF_MASK;   // Discard any flag left from setup
+
+    if (INT1R == 2u) {
+        IEC0SET = _IEC0_INT1IE_MASK;
+    }
+    // ENB (RB15 / pin 26) uses OC1; ENA (RB11 / pin 22) uses OC2.
+    IEC0CLR = _IEC0_T2IE_MASK;
+    T2CON = 0;
+    OC1CON = 0;
+    OC2CON = 0;
+    TMR2 = 0;
+    PR2 = PWM_PERIOD_TICKS;          // 1 kHz with the project&#x27;s 20 MHz PBCLK
+    OC1R = 0;
+    OC1RS = 0;
+    RPB15R = OC_PPS_CODE;
+    OC1CONbits.OCM = 0b110;
+    OC2R = 0;
+    OC2RS = 0;
+    RPB11R = OC_PPS_CODE;
+    OC2CONbits.OCM = 0b110;
+
+    IPC2bits.T2IP = 2;
+    IPC2bits.T2IS = 0;
+    IFS0CLR = _IFS0_T2IF_MASK;
+
+    movementSeen = false;
+    driveStartPosition = encoderCount;
+    CurrentDuty = 0;
+    previousPosition = encoderCount;
+    offSince = ES_Timer_GetTime();
+    followState = Paused;
+    gameActive = false;
+    referenceAligned = false;
+    dispenserReady = false;
+    dispenserTicksLeft = 0;
+    followReason = &quot;none&quot;;
+
+    IEC0SET = _IEC0_T2IE_MASK;
+    OC1CONbits.ON = 1;
+    OC2CONbits.ON = 1;
+    T2CONbits.ON = 1;
+    return ES_PostToService(MyPriority, init);
+}
+
+bool PostActuatorService(ES_Event_t ThisEvent)
+{
+    return ES_PostToService(MyPriority, ThisEvent);
+}
+
+ES_Event_t RunActuatorService(ES_Event_t ThisEvent)
+{
+    ES_Event_t result = { ES_NO_EVENT, 0 };
+    uint16_t now = ES_Timer_GetTime();
+
+    if (BellOn &amp;&amp;
+    (uint16_t)(now - BellStarted) &gt;= DING_TIME_MS) {
+
+    ES_Event_t bell = { ES_CHAIN_SET_BELL, 0 };
+
+    if (PostDisplayChainService(bell)) {
+        BellOn = false;
+    }
+}
+
+    if (ThisEvent.EventType == ES_INIT) {
+        if (INT1R != 2u || RPB15R != OC_PPS_CODE) {
+            failPlate(&quot;pin mapping&quot;, now);
+        }
+
+        if (ES_Timer_InitTimer(PLATE_SAMPLE_TIMER, PLATE_UPDATE_MS) != ES_Timer_OK) {
+            failPlate(&quot;control timer&quot;, now);
+        }
+    }
+    else if (ThisEvent.EventType == ES_PLATE_START) {
+        if (!gameActive) {
+            setDispenser(false);
+            dispenserReady = true;
+            gameActive = true;
+            referenceAligned = false;
+            if (followState != PlateFault) {
+                plateOff(Pickup, now);
+            }
+        }
+    }
+    else if (ThisEvent.EventType == ES_PLATE_STOP) {
+        gameActive = false;
+        plateOff(followState == PlateFault ? PlateFault : Paused, now);
+    }
+    else if (ThisEvent.EventType == ES_PLAY_DING) {
+    ES_Event_t bell = { ES_CHAIN_SET_BELL, 1 };
+
+    if (PostDisplayChainService(bell)) {
+        BellOn = true;
+        BellStarted = now;
+    }
+}
+    else if (ThisEvent.EventType == ES_DISPENSE_TREAT) {
+        // GameService stops the plate first. Dispense only once per game.
+        if (!gameActive &amp;&amp; dispenserReady) {
+            dispenserReady = false;
+            setDispenser(true);
+            DB_printf(&quot;Dispenser: start 3.5 s at %u%%; ENA map=%u OC2=0x%x PWM=%u ticks=%u\n&quot;,
+                      (unsigned)DISPENSER_DUTY, (unsigned)RPB11R,
+                      (unsigned)OC2CON, (unsigned)OC2RS,
+                      (unsigned)dispenserTicksLeft);
+        } else {
+            DB_printf(&quot;Dispenser: request ignored; game=%u ready=%u\n&quot;,
+                      (unsigned)gameActive, (unsigned)dispenserReady);
+        }
+    }
+    else if (ThisEvent.EventType == ES_TIMEOUT &amp;&amp;
+             ThisEvent.EventParam == PLATE_SAMPLE_TIMER) {
+        if (ES_Timer_InitTimer(PLATE_SAMPLE_TIMER, PLATE_UPDATE_MS) != ES_Timer_OK) {
+            failPlate(&quot;control timer&quot;, now);
+        } else {
+            updatePlate(now);
+        }
+    }
+    else if (ThisEvent.EventType == ES_CHAIN_SET_MOTOR_DIR &amp;&amp; gameActive &amp;&amp;
+             followState == AwaitDirection &amp;&amp;
+             ThisEvent.EventParam == directionRequest) {
+        followState = Driving;
+    }
+    else if (ThisEvent.EventType == ES_NEW_KEY) {
+        switch (ThisEvent.EventParam) {
+            case &#x27;x&#x27;:
+                setDispenser(false);
+                if (!gameActive) {
+                    dispenserReady = false;
+                }
+                if (followState != PlateFault) {
+                    plateOff(Paused, now);
+                }
+                break;
+
+            case &#x27;a&#x27;:
+                if (gameActive &amp;&amp; (followState == Paused || followState == PlateFault)) {
+                    plateOff(Pickup, now);
+                    followReason = &quot;none&quot;;
+
+                    if (INT1R != 2u || RPB15R != OC_PPS_CODE) {
+                        failPlate(&quot;pin mapping&quot;, now);
+                    }
+                    if (ES_Timer_InitTimer(PLATE_SAMPLE_TIMER, PLATE_UPDATE_MS)
+                        != ES_Timer_OK) {
+                        failPlate(&quot;control timer&quot;, now);
+                    }
+                }
+                break;
+
+            case &#x27;v&#x27;: {
+                uint32_t pins = PORTB;
+                unsigned a = (unsigned)(pins &amp; 1u);
+                unsigned b = (unsigned)((pins &gt;&gt; 1) &amp; 1u);
+                int32_t count = encoderCount;
+                uint16_t pot = GetPotReading();
+                unsigned targetDeg = scaledPot(pot, 360u);
+                int plateDeg = (int)(((int64_t)count * 360) / COUNTS_PER_CLOCKWISE_REV);
+
+                DB_printf(&quot;A%u B%u count=%d pot=%u target=%u deg plate=%d deg\n&quot;,
+                          a, b, (int)count, (unsigned)pot, targetDeg, plateDeg);
+                DB_printf(&quot;mode=%s duty=%u reason=%s game=%s dispenser=%s\n&quot;,
+                          followNames[followState],
+                          (unsigned)CurrentDuty,
+                          followReason, gameActive ? &quot;on&quot; : &quot;off&quot;,
+                          dispenserTicksLeft != 0u ? &quot;on&quot; : &quot;off&quot;);
+                break;
+            }
+
+            default:
+                break;
+        }
+    }
+
+    return result;
+}
+
+/***************************************************************************
+ private functions
+ ***************************************************************************/
+static void setPlateDuty(uint8_t duty)
+{
+    if (!gameActive) {
+        duty = 0;
+    }
+
+    OC1RS = DUTY_TO_OCRS(duty);
+    CurrentDuty = duty;
+}
+
+static void setDispenser(bool running)
+{
+    uint32_t timerEnabled = IEC0 &amp; _IEC0_T2IE_MASK;
+    IEC0CLR = _IEC0_T2IE_MASK;
+
+    OC2RS = running ? DUTY_TO_OCRS(DISPENSER_DUTY) : 0u;
+    dispenserTicksLeft = running ? DISPENSER_RUN_TICKS : 0u;
+
+    IEC0SET = timerEnabled;
+}
+
+/*------------------------------ End of file ------------------------------*/
+</code></pre></main>
+<footer><div><strong>Karl’s Kitchen</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div><div><a href="../downloads.html">Files &amp; source notes</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">Team repository</a><p>Report draft · November 28, 2026<br>Firmware snapshot <a href="https://github.com/Odysseyc/ME218A-2026-Project/tree/dbec30d1433cb643a18c00ec5f02542090550f6f"><code>dbec30d</code></a></p></div></footer>
+<script src="../assets/site.js" defer></script></body></html>

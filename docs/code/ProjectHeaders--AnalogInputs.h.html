@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AnalogInputs.h · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
+<meta name="theme-color" content="#17222c"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">K<span>K</span></span><span>Karl’s Kitchen<small>ME218A · Team 3 · Fall 2026</small></span></a><nav aria-label="Main navigation"><a href="../index.html">Overview</a><a href="../hardware.html">Hardware</a><a href="../software.html" aria-current="page">Software</a><a href="../bom.html">BOM</a><a href="../wisdom.html">Gems of Wisdom</a></nav></div></header>
+<main id="main"><div class="page-head"><p class="eyebrow">Code listing</p><h1>AnalogInputs.h</h1><p class="lead">ProjectHeaders/AnalogInputs.h · source revision dbec30d</p></div><p><a href="../software.html">Software overview</a> · <a href="../source/ProjectHeaders/AnalogInputs.h.txt">Plain text</a> · <a href="https://github.com/Odysseyc/ME218A-2026-Project/blob/dbec30d1433cb643a18c00ec5f02542090550f6f/ProjectHeaders/AnalogInputs.h">View on GitHub</a></p><pre><code>/****************************************************************************
+
+  Header file for AnalogInputs
+  Everything read with the ADC (schematic: INPUTS):
+    Hall North  RB2 / AN4      Hall East        RB3 / AN5
+    Hall South  RA0 / AN0      Hall West        RA1 / AN1
+    Hall Food Start RB13 / AN11   Pot Wiper     RB12 / AN12
+
+ ****************************************************************************/
+
+#ifndef AnalogInputs_H
+#define AnalogInputs_H
+
+#include &lt;stdint.h&gt;
+#include &lt;stdbool.h&gt;
+
+// Plate LED / Hall sensor index used everywhere (ES_FOOD_PASSED, ES_CHAIN_SET_LED):
+// 0 = North, 1 = East, 2 = South, 3 = West
+#define HALL_NORTH 0
+#define HALL_EAST  1
+#define HALL_SOUTH 2
+#define HALL_WEST  3
+#define HALL_HELD_FLAG 0x0100u
+
+// Call once from main() before ES_Initialize. Sets up the pins and the ADC
+// and starts the Hall baseline calibration.
+void InitAnalogInputs(void);
+
+// Event checker (in EVENT_CHECK_LIST). Reads the next ADC channel and posts
+// ES_FOOD_PASSED to GameService (EventParam = sensor index) when the magnet
+// under the food is at a plate Hall sensor.
+bool Check4PlateHalls(void);
+
+// true (1) when the Hall sensor at the food&#x27;s start spot sees the magnet,
+// false (0) when the food has been lifted off.
+bool IsFoodAtStart(void);
+
+
+// latest pickup Hall reading, 0 to 1023 (for checking the detection thresholds)
+uint16_t GetFoodStartReading(void);
+
+// latest potentiometer reading, 0 (one end) to 1023 (other end)
+uint16_t GetPotReading(void);
+
+bool TryGetPotReading(uint16_t *value);
+
+#endif /* AnalogInputs_H */
+</code></pre></main>
+<footer><div><strong>Karl’s Kitchen</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div><div><a href="../downloads.html">Files &amp; source notes</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">Team repository</a><p>Report draft · November 28, 2026<br>Firmware snapshot <a href="https://github.com/Odysseyc/ME218A-2026-Project/tree/dbec30d1433cb643a18c00ec5f02542090550f6f"><code>dbec30d</code></a></p></div></footer>
+<script src="../assets/site.js" defer></script></body></html>

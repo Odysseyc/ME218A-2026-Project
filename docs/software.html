@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Software &amp; code listings · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
+<meta name="theme-color" content="#17222c"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">K<span>K</span></span><span>Karl’s Kitchen<small>ME218A · Team 3 · Fall 2026</small></span></a><nav aria-label="Main navigation"><a href="index.html">Overview</a><a href="hardware.html">Hardware</a><a href="software.html" aria-current="page">Software</a><a href="bom.html">BOM</a><a href="wisdom.html">Gems of Wisdom</a></nav></div></header>
+<main id="main"><div class="page-head"><p class="eyebrow">Firmware documentation</p><h1>Small services. One coordinated game.</h1><p class="lead">The Events & Services framework separates input detection, game decisions, displays, and actuator control.</p></div><div class="toc"><a href="#architecture">Architecture</a><a href="#state-machine">State machine</a><a href="#pseudocode">Pseudocode</a><a href="#listings">Code &amp; headers</a></div><section class="section" id="architecture"><h2>Architecture</h2><figure class=""><a href="assets/system-overview.svg"><img src="assets/system-overview.svg" alt="Event flow between game, display and actuator services" loading="lazy"></a><figcaption>GameService owns the rules. Other services receive commands through event queues.</figcaption></figure><table>
+<thead>
+<tr>
+  <th>Module</th>
+  <th>Responsibility</th>
+  <th>Interface</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>GameService.c</code></td>
+  <td>State machine, score, fixed target slots, game/result/inactivity time</td>
+  <td>Receives food/button/activity events; posts display and actuator commands</td>
+</tr>
+<tr>
+  <td><code>AnalogInputs.c</code></td>
+  <td>Shared ADC acquisition for four plate Hall sensors, pickup Hall sensor, pot</td>
+  <td>Polls one channel every 5 ms; each of six channels is sampled about every 30 ms</td>
+</tr>
+<tr>
+  <td><code>EventCheckers.c</code></td>
+  <td>Debounced buttons, pickup transitions, console keys</td>
+  <td>Button debounce is 20 ms; posts only newly pressed edges</td>
+</tr>
+<tr>
+  <td><code>ActuatorService.c</code></td>
+  <td>Encoder-based plate position control, dispenser, buzzer timing</td>
+  <td>Plate loop every 20 ms; Timer2 PWM/ISR at 1 kHz; encoder A interrupt samples B</td>
+</tr>
+<tr>
+  <td><code>DisplayChainService.c</code></td>
+  <td>Two chained 74HC595 output images</td>
+  <td>Updates target/button/pickup LEDs, buzzer, and plate direction; acknowledges tagged direction requests after latching</td>
+</tr>
+<tr>
+  <td><code>LEDMatrixService.c</code></td>
+  <td>Timer/messages and cooking bar</td>
+  <td>Stores latest request; refreshes matrix in steps through <code>DM_Display</code> and SPI</td>
+</tr>
+<tr>
+  <td>E&amp;S framework</td>
+  <td>Event queues, dispatch, software timers</td>
+  <td>Four configured services; sensing in event checkers</td>
+</tr>
+</tbody>
+</table>
+</section><section class="section" id="state-machine"><h2>Game states</h2><table>
+<thead>
+<tr>
+  <th>State</th>
+  <th>Entry/output</th>
+  <th>Transition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Welcome</td>
+  <td>Plate off; HUNGRY?; pickup/plate lights alternate</td>
+  <td>Confirmed food present followed by removal → SelectTime</td>
+</tr>
+<tr>
+  <td>SelectTime</td>
+  <td>SET TIME; difficulty buttons flash</td>
+  <td>Valid button while food absent → Cooking; food returned → Welcome; 20 s inactivity → IdleTimeout</td>
+</tr>
+<tr>
+  <td>Cooking</td>
+  <td>Align plate reference; start targets, clock, and plate following</td>
+  <td>16 hits and &gt;30 s → ReturnFood; game clock expires → Lost; 20 s inactivity → IdleTimeout</td>
+</tr>
+<tr>
+  <td>ReturnFood</td>
+  <td>Plate off; full progress bar; pickup/plate cue</td>
+  <td>Food returned before 10 s → Won; window expires → Welcome; already-present food → Won immediately</td>
+</tr>
+<tr>
+  <td>Won</td>
+  <td>DING; buzzer; two-flash celebration; dispenser once</td>
+  <td>10 s result timer → Welcome</td>
+</tr>
+<tr>
+  <td>Lost</td>
+  <td>Plate off; TIME UP</td>
+  <td>10 s result timer → Welcome</td>
+</tr>
+<tr>
+  <td>IdleTimeout</td>
+  <td>Plate/target/button/pickup lights off; TOO SLOW</td>
+  <td>2 s message timer → Welcome</td>
+</tr>
+</tbody>
+</table>
+
+<p>The fresh presence/removal requirement prevents an empty startup from immediately enabling a game. Returning the food during SelectTime cancels readiness.</p>
+</section><section class="section" id="pseudocode"><h2>Pseudocode</h2><details><summary>Main initialization</summary><pre><code>read and clear reset cause
+initialize PIC hardware and serial console
+initialize shared ADC and time-button inputs
+initialize the Events &amp; Services framework at 1 ms ticks
+run framework event checking and queued service dispatch
+</code></pre>
+</details><details open><summary>Game</summary><pre><code>WELCOME:
+    wait for food to be present, then removed
+    show time selection
+
+SELECT TIME:
+    if food returns: go to WELCOME
+    if a valid time button is pressed:
+        set duration and difficulty
+        clear score; align and enable plate
+        start first target, game clock, and inactivity timer
+
+COOKING:
+    on a fresh Hall arrival or knob activity: restart inactivity timer
+    on a matching Hall event while the target is still lit:
+        count at most one hit; add two progress columns; turn target off
+        wait until the next fixed 2.5-second target slot
+    on a target deadline:
+        extinguish expired target
+        select a different random target at the next scheduled slot
+        skip missed slots rather than emit a catch-up burst
+    on clock tick: update remaining time
+    if 16 hits and elapsed time &gt; 30 seconds: stop plate; request food return
+    if game clock expires: stop plate; show TIME UP
+    if inactivity expires: stop plate; show TOO SLOW
+
+RETURN FOOD:
+    if pickup sensor confirms return within 10 seconds:
+        show DING; sound buzzer; flash lights; dispense once
+    otherwise return to WELCOME when the window ends
+</code></pre>
+</details><details><summary>Analog sensing and buttons</summary><pre><code>every 5 ms, when the ADC conversion is ready:
+    collect one channel, then start the next channel
+    for the pot:
+        save reading
+        post activity after a change of at least 25 ADC counts
+    for pickup Hall:
+        require three consecutive readings at/above 550 to detect food
+        require three consecutive readings at/below 540 to detect removal
+    for plate Halls:
+        establish startup baselines from 50 readings per sensor
+        detect arrival at 40 counts of deviation; release at 20 counts
+        post Hall events with sensor identity
+
+for buttons:
+    accept a changed reading only after it stays stable for 20 ms
+    post a time-selection event for each newly pressed state
+</code></pre>
+</details><details><summary>Plate and dispenser</summary><pre><code>on game start:
+    re-arm one dispense for this game
+    wait for a valid pot reading
+    set current encoder reference to match that pot position without moving
+
+every 20 ms while plate control is active:
+    map pot 0..1023 to target 0..681 encoder counts
+    error = target - measured encoder count
+    stop within 4 counts; remain stopped until error exceeds 6 counts
+    before starting or reversing, wait for 60 ms of quiet encoder readings
+    request direction through the 595 service
+    enable PWM only after the matching direction acknowledgement
+    ramp PWM by at most 16 percentage points per update
+    use up to 60% until movement is detected, then 45..50% by position error
+
+on each encoder A rising edge:
+    read encoder B; increment or decrement the count
+
+on accepted dispense request after game end:
+    consume this game's dispense eligibility
+    set channel A to 100%; load 3500 timer ticks
+every 1 ms in Timer2 interrupt:
+    count down; turn channel A off at zero
+</code></pre>
+</details><details><summary>Displays</summary><pre><code>595 chain:
+    update only the bits owned by the incoming command
+    shift the second register byte first, then the first register byte
+    pulse latch to apply all 16 outputs together
+    acknowledge a tagged motor-direction command after the latch update
+
+LED matrix:
+    save the newest clock, message, and progress requests
+    draw remaining time as M:SS or draw the selected message
+    map 0..16 hits to 0..32 lit progress columns
+    transfer display rows in queued update steps
+    refresh again if a newer request arrived during transfer
+</code></pre>
+</details></section><section class="section"><h2>Timing</h2><table>
+<thead>
+<tr>
+  <th>Timer/path</th>
+  <th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Framework timer 0</td>
+  <td>Inactivity, 20 s</td>
+</tr>
+<tr>
+  <td>Framework timer 1</td>
+  <td>Game clock, repeated 1 s</td>
+</tr>
+<tr>
+  <td>Framework timer 2</td>
+  <td>Welcome/return light phases and result messages</td>
+</tr>
+<tr>
+  <td>Framework timer 4</td>
+  <td>Button/celebration flashes, 250 ms</td>
+</tr>
+<tr>
+  <td>Framework timer 5</td>
+  <td>Plate controller update, 20 ms</td>
+</tr>
+<tr>
+  <td>Framework timer 7</td>
+  <td>Target lit/dark scheduling within fixed 2500 ms slots</td>
+</tr>
+<tr>
+  <td>Hardware Timer2</td>
+  <td>1 kHz PWM plus dispenser tick countdown</td>
+</tr>
+<tr>
+  <td>External interrupt 1</td>
+  <td>Encoder A edge counting with B for direction</td>
+</tr>
+</tbody>
+</table>
+</section><section class="section" id="listings"><div class="section-heading"><h2>Code and header listings</h2><a href="downloads/firmware-dbec30d.zip">Download all source</a></div><p>Complete C and header listings from commit <a href="https://github.com/Odysseyc/ME218A-2026-Project/tree/dbec30d1433cb643a18c00ec5f02542090550f6f"><code>dbec30d</code></a>. Original comments and paths are preserved.</p><div class="filter"><label for="file-search">Find a file</label><input id="file-search" type="search" placeholder="For example, ActuatorService" autocomplete="off"></div><h3>ProjectSource</h3><ul class="file-list code-index"><li data-file="ProjectSource/ActuatorService.c"><a href="code/ProjectSource--ActuatorService.c.html">ActuatorService.c</a><small>515 lines</small></li><li data-file="ProjectSource/AnalogInputs.c"><a href="code/ProjectSource--AnalogInputs.c.html">AnalogInputs.c</a><small>380 lines</small></li><li data-file="ProjectSource/DisplayChainService.c"><a href="code/ProjectSource--DisplayChainService.c.html">DisplayChainService.c</a><small>310 lines</small></li><li data-file="ProjectSource/DM_Display.c"><a href="code/ProjectSource--DM_Display.c.html">DM_Display.c</a><small>380 lines</small></li><li data-file="ProjectSource/EventCheckers.c"><a href="code/ProjectSource--EventCheckers.c.html">EventCheckers.c</a><small>222 lines</small></li><li data-file="ProjectSource/FontStuff.c"><a href="code/ProjectSource--FontStuff.c.html">FontStuff.c</a><small>140 lines</small></li><li data-file="ProjectSource/GameService.c"><a href="code/ProjectSource--GameService.c.html">GameService.c</a><small>638 lines</small></li><li data-file="ProjectSource/LEDMatrixService.c"><a href="code/ProjectSource--LEDMatrixService.c.html">LEDMatrixService.c</a><small>441 lines</small></li><li data-file="ProjectSource/main.c"><a href="code/ProjectSource--main.c.html">main.c</a><small>79 lines</small></li><li data-file="ProjectSource/PIC32_SPI_HAL.c"><a href="code/ProjectSource--PIC32_SPI_HAL.c.html">PIC32_SPI_HAL.c</a><small>863 lines</small></li></ul><h3>ProjectHeaders</h3><ul class="file-list code-index"><li data-file="ProjectHeaders/ActuatorService.h"><a href="code/ProjectHeaders--ActuatorService.h.html">ActuatorService.h</a><small>23 lines</small></li><li data-file="ProjectHeaders/AnalogInputs.h"><a href="code/ProjectHeaders--AnalogInputs.h.html">AnalogInputs.h</a><small>47 lines</small></li><li data-file="ProjectHeaders/DisplayChainService.h"><a href="code/ProjectHeaders--DisplayChainService.h.html">DisplayChainService.h</a><small>23 lines</small></li><li data-file="ProjectHeaders/DM_Display.h"><a href="code/ProjectHeaders--DM_Display.h.html">DM_Display.h</a><small>157 lines</small></li><li data-file="ProjectHeaders/EventCheckers.h"><a href="code/ProjectHeaders--EventCheckers.h.html">EventCheckers.h</a><small>29 lines</small></li><li data-file="ProjectHeaders/EventCheckWrapper.h"><a href="code/ProjectHeaders--EventCheckWrapper.h.html">EventCheckWrapper.h</a><small>25 lines</small></li><li data-file="ProjectHeaders/FontStuff.h"><a href="code/ProjectHeaders--FontStuff.h.html">FontStuff.h</a><small>23 lines</small></li><li data-file="ProjectHeaders/GameService.h"><a href="code/ProjectHeaders--GameService.h.html">GameService.h</a><small>46 lines</small></li><li data-file="ProjectHeaders/LEDMatrixService.h"><a href="code/ProjectHeaders--LEDMatrixService.h.html">LEDMatrixService.h</a><small>36 lines</small></li><li data-file="ProjectHeaders/PIC32_SPI_HAL.h"><a href="code/ProjectHeaders--PIC32_SPI_HAL.h.html">PIC32_SPI_HAL.h</a><small>585 lines</small></li></ul><h3>FrameworkSource</h3><ul class="file-list code-index"><li data-file="FrameworkSource/circular_buffer_no_modulo_threadsafe.c"><a href="code/FrameworkSource--circular_buffer_no_modulo_threadsafe.c.html">circular_buffer_no_modulo_threadsafe.c</a><small>185 lines</small></li><li data-file="FrameworkSource/dbprintf.c"><a href="code/FrameworkSource--dbprintf.c.html">dbprintf.c</a><small>246 lines</small></li><li data-file="FrameworkSource/ES_CheckEvents.c"><a href="code/FrameworkSource--ES_CheckEvents.c.html">ES_CheckEvents.c</a><small>69 lines</small></li><li data-file="FrameworkSource/ES_DeferRecall.c"><a href="code/FrameworkSource--ES_DeferRecall.c.html">ES_DeferRecall.c</a><small>76 lines</small></li><li data-file="FrameworkSource/ES_Framework.c"><a href="code/FrameworkSource--ES_Framework.c.html">ES_Framework.c</a><small>477 lines</small></li><li data-file="FrameworkSource/ES_LookupTables.c"><a href="code/FrameworkSource--ES_LookupTables.c.html">ES_LookupTables.c</a><small>129 lines</small></li><li data-file="FrameworkSource/ES_Port.c"><a href="code/FrameworkSource--ES_Port.c.html">ES_Port.c</a><small>408 lines</small></li><li data-file="FrameworkSource/ES_PostList.c"><a href="code/FrameworkSource--ES_PostList.c.html">ES_PostList.c</a><small>199 lines</small></li><li data-file="FrameworkSource/ES_Queue.c"><a href="code/FrameworkSource--ES_Queue.c.html">ES_Queue.c</a><small>336 lines</small></li><li data-file="FrameworkSource/ES_Timers.c"><a href="code/FrameworkSource--ES_Timers.c.html">ES_Timers.c</a><small>324 lines</small></li><li data-file="FrameworkSource/terminal.c"><a href="code/FrameworkSource--terminal.c.html">terminal.c</a><small>251 lines</small></li></ul><h3>FrameworkHeaders</h3><ul class="file-list code-index"><li data-file="FrameworkHeaders/Bin_Const.h"><a href="code/FrameworkHeaders--Bin_Const.h.html">Bin_Const.h</a><small>52 lines</small></li><li data-file="FrameworkHeaders/bitdefs.h"><a href="code/FrameworkHeaders--bitdefs.h.html">bitdefs.h</a><small>76 lines</small></li><li data-file="FrameworkHeaders/circular_buffer.h"><a href="code/FrameworkHeaders--circular_buffer.h.html">circular_buffer.h</a><small>73 lines</small></li><li data-file="FrameworkHeaders/dbprintf.h"><a href="code/FrameworkHeaders--dbprintf.h.html">dbprintf.h</a><small>8 lines</small></li><li data-file="FrameworkHeaders/ES_CheckEvents.h"><a href="code/FrameworkHeaders--ES_CheckEvents.h.html">ES_CheckEvents.h</a><small>28 lines</small></li><li data-file="FrameworkHeaders/ES_Configure.h"><a href="code/FrameworkHeaders--ES_Configure.h.html">ES_Configure.h</a><small>383 lines</small></li><li data-file="FrameworkHeaders/ES_DeferRecall.h"><a href="code/FrameworkHeaders--ES_DeferRecall.h.html">ES_DeferRecall.h</a><small>61 lines</small></li><li data-file="FrameworkHeaders/ES_Events.h"><a href="code/FrameworkHeaders--ES_Events.h.html">ES_Events.h</a><small>33 lines</small></li><li data-file="FrameworkHeaders/ES_Framework.h"><a href="code/FrameworkHeaders--ES_Framework.h.html">ES_Framework.h</a><small>49 lines</small></li><li data-file="FrameworkHeaders/ES_General.h"><a href="code/FrameworkHeaders--ES_General.h.html">ES_General.h</a><small>9 lines</small></li><li data-file="FrameworkHeaders/ES_LookupTables.h"><a href="code/FrameworkHeaders--ES_LookupTables.h.html">ES_LookupTables.h</a><small>63 lines</small></li><li data-file="FrameworkHeaders/ES_Port.h"><a href="code/FrameworkHeaders--ES_Port.h.html">ES_Port.h</a><small>126 lines</small></li><li data-file="FrameworkHeaders/ES_PostList.h"><a href="code/FrameworkHeaders--ES_PostList.h.html">ES_PostList.h</a><small>35 lines</small></li><li data-file="FrameworkHeaders/ES_Queue.h"><a href="code/FrameworkHeaders--ES_Queue.h.html">ES_Queue.h</a><small>33 lines</small></li><li data-file="FrameworkHeaders/ES_ServiceHeaders.h"><a href="code/FrameworkHeaders--ES_ServiceHeaders.h.html">ES_ServiceHeaders.h</a><small>75 lines</small></li><li data-file="FrameworkHeaders/ES_Timers.h"><a href="code/FrameworkHeaders--ES_Timers.h.html">ES_Timers.h</a><small>55 lines</small></li><li data-file="FrameworkHeaders/ES_Types.h"><a href="code/FrameworkHeaders--ES_Types.h.html">ES_Types.h</a><small>36 lines</small></li><li data-file="FrameworkHeaders/terminal.h"><a href="code/FrameworkHeaders--terminal.h.html">terminal.h</a><small>46 lines</small></li></ul></section><aside class="note"><strong>Source version.</strong> This report and its listings document the committed main-branch firmware. The later bench change that resets inactivity on in-game button presses was not in that commit. In this snapshot, pot movement and fresh Hall arrivals reset inactivity.</aside></main>
+<footer><div><strong>Karl’s Kitchen</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div><div><a href="downloads.html">Files &amp; source notes</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">Team repository</a><p>Report draft · November 28, 2026<br>Firmware snapshot <a href="https://github.com/Odysseyc/ME218A-2026-Project/tree/dbec30d1433cb643a18c00ec5f02542090550f6f"><code>dbec30d</code></a></p></div></footer>
+<script src="assets/site.js" defer></script></body></html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ES_CheckEvents.c · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
+<meta name="theme-color" content="#17222c"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="header-inner"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">K<span>K</span></span><span>Karl’s Kitchen<small>ME218A · Team 3 · Fall 2026</small></span></a><nav aria-label="Main navigation"><a href="../index.html">Overview</a><a href="../hardware.html">Hardware</a><a href="../software.html" aria-current="page">Software</a><a href="../bom.html">BOM</a><a href="../wisdom.html">Gems of Wisdom</a></nav></div></header>
+<main id="main"><div class="page-head"><p class="eyebrow">Code listing</p><h1>ES_CheckEvents.c</h1><p class="lead">FrameworkSource/ES_CheckEvents.c · source revision dbec30d</p></div><p><a href="../software.html">Software overview</a> · <a href="../source/FrameworkSource/ES_CheckEvents.c.txt">Plain text</a> · <a href="https://github.com/Odysseyc/ME218A-2026-Project/blob/dbec30d1433cb643a18c00ec5f02542090550f6f/FrameworkSource/ES_CheckEvents.c">View on GitHub</a></p><pre><code>/****************************************************************************
+ Module
+     ES_CheckEvents.c
+ Description
+     source file for the module to call the User event checking routines
+ Notes
+     Users should not modify the contents of this file.
+ History
+ When           Who     What/Why
+ -------------- ---     --------
+                jec     out all user modifications into ES_Configure
+ 10/16/11 12:32 jec      started coding
+*****************************************************************************/
+
+#include &quot;ES_Configure.h&quot;
+#include &quot;ES_Events.h&quot;
+#include &quot;ES_General.h&quot;
+#include &quot;ES_CheckEvents.h&quot;
+
+// Include the header files for the module(s) with your event checkers.
+// This gets you the prototypes for the event checking functions.
+
+#include &quot;EventCheckWrapper.h&quot;
+
+// Fill in this array with the names of your event checking functions
+
+static CheckFunc *const ES_EventList[] = {
+  EVENT_CHECK_LIST
+};
+
+// Implementation for public functions
+
+/****************************************************************************
+ Function
+   ES_CheckUserEvents
+ Parameters
+   None
+ Returns
+   bool: true if any of the user event checkers returned true, false otherwise
+ Description
+   loop through the EF_EventList array executing the event checking functions
+ Notes
+
+ Author
+   J. Edward Carryer, 10/25/11, 08:55
+****************************************************************************/
+bool ES_CheckUserEvents(void)
+{
+  uint8_t i;
+  // loop through the array executing the event checking functions
+  for (i = 0; i &lt; ARRAY_SIZE(ES_EventList); i++)
+  {
+    if (ES_EventList[i]() == true)
+    {
+      break; // found a new event, so process it first
+    }
+  }
+  if (i == ARRAY_SIZE(ES_EventList))   // if no new events
+  {
+    return false;
+  }
+  else
+  {
+    return true;
+  }
+}
+
+/*------------------------------- Footnotes -------------------------------*/
+/*------------------------------ End of file ------------------------------*/
+</code></pre></main>
+<footer><div><strong>Karl’s Kitchen</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div><div><a href="../downloads.html">Files &amp; source notes</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">Team repository</a><p>Report draft · November 28, 2026<br>Firmware snapshot <a href="https://github.com/Odysseyc/ME218A-2026-Project/tree/dbec30d1433cb643a18c00ec5f02542090550f6f"><code>dbec30d</code></a></p></div></footer>
+<script src="../assets/site.js" defer></script></body></html>
