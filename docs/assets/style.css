@@ -99,6 +99,8 @@ figcaption { margin-top: .45rem; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: .55rem .7rem; }
 thead th { background: #f4f5f4; }
+.bom-costs small { font-weight: 400; }
+.bom-costs tr > :last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 th { font-weight: 650; }
 td p { margin-bottom: .6rem; }
 code, pre { font-family: ui-monospace, Consolas, monospace; }
