@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="878" height="624" viewBox="0 0 878 624" role="img" aria-labelledby="title desc">
+<title id="title">Karl’s Kitchen game state machine</title>
+<desc id="desc">Welcome is the initial state. Removing previously detected food enables SelectTime. A difficulty button starts Cooking while the food is away. Returning food before selecting cancels to Welcome. SelectTime or Cooking reaches IdleTimeout after 20 seconds of inactivity and returns to Welcome two seconds later. If the game clock expires, Lost displays for ten seconds before Welcome. Sixteen hits after more than thirty seconds enters ReturnFood. If food is already home or returned before ten seconds, Won starts the dispenser and returns to Welcome after ten seconds. Missing the return window resets directly to Welcome.</desc>
+<defs><marker id="main" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="3.1" markerHeight="3.1" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#385a47"/></marker><marker id="alt" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="3.1" markerHeight="3.1" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#9f3627"/></marker></defs>
+<rect width="878" height="624" fill="#fbfaf6"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<path d="M245 93V147" fill="none" stroke="#385a47" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#main)"/>
+<path d="M245 211V265" fill="none" stroke="#385a47" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#main)"/>
+<path d="M245 329V392" fill="none" stroke="#385a47" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#main)"/>
+<path d="M245 456V527" fill="none" stroke="#385a47" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#main)"/>
+<path d="M141 169H54V62H138" fill="none" stroke="#9f3627" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#alt)"/>
+<path d="M350 180H444V222" fill="none" stroke="#9f3627" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M350 281H444V222" fill="none" stroke="#9f3627" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M444 222H536" fill="none" stroke="#9f3627" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#alt)"/>
+<circle cx="444" cy="222" r="3" fill="#9f3627"/>
+<path d="M350 310H416V351H536" fill="none" stroke="#9f3627" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#alt)"/>
+<path d="M350 426H840" fill="none" stroke="#9f3627" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M350 560H840V62H354" fill="none" stroke="#9f3627" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#alt)"/>
+<path d="M709 222H840" fill="none" stroke="#9f3627" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M709 351H840" fill="none" stroke="#9f3627" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="840" cy="222" r="3" fill="#9f3627"/>
+<circle cx="840" cy="351" r="3" fill="#9f3627"/>
+<circle cx="840" cy="426" r="3" fill="#9f3627"/>
+<text x="259" y="126" text-anchor="start" font-size="17" font-weight="400" fill="#20352a">Lift food from pickup</text>
+<text x="259" y="234" text-anchor="start" font-size="17" font-weight="400" fill="#20352a">Choose difficulty</text>
+<text x="259" y="254" text-anchor="start" font-size="17" font-weight="400" fill="#20352a">while food is away</text>
+<text x="259" y="357" text-anchor="start" font-size="17" font-weight="400" fill="#20352a">16 hits total and</text>
+<text x="259" y="378" text-anchor="start" font-size="17" font-weight="400" fill="#20352a">over 30 s elapsed</text>
+<text x="259" y="488" text-anchor="start" font-size="17" font-weight="400" fill="#20352a">Food returned before 10 s</text>
+<text x="259" y="509" text-anchor="start" font-size="16" font-weight="400" fill="#40594a">or already at pickup</text>
+<text x="68" y="111" text-anchor="start" font-size="16" font-weight="400" fill="#9f3627">Food</text>
+<text x="68" y="131" text-anchor="start" font-size="16" font-weight="400" fill="#9f3627">returned</text>
+<text x="455" y="188" text-anchor="start" font-size="16" font-weight="400" fill="#9f3627">20 s</text>
+<text x="455" y="208" text-anchor="start" font-size="16" font-weight="400" fill="#9f3627">inactive</text>
+<text x="435" y="318" text-anchor="start" font-size="16" font-weight="400" fill="#9f3627">Clock</text>
+<text x="435" y="338" text-anchor="start" font-size="16" font-weight="400" fill="#9f3627">expires</text>
+<text x="550" y="414" text-anchor="middle" font-size="17" font-weight="400" fill="#9f3627">10 s without return</text>
+<text x="566" y="548" text-anchor="middle" font-size="17" font-weight="400" fill="#9f3627">Result shown for 10 s</text>
+<text x="773" y="209" text-anchor="middle" font-size="16" font-weight="400" fill="#9f3627">After 2 s</text>
+<text x="773" y="338" text-anchor="middle" font-size="16" font-weight="400" fill="#9f3627">After 10 s</text>
+<text x="583" y="48" text-anchor="middle" font-size="17" font-weight="400" fill="#9f3627">Back to Welcome</text>
+<rect x="141" y="31" width="210" height="62" rx="9" fill="#ffffff" stroke="#385a47" stroke-width="1.7"/><text x="156" y="60" text-anchor="start" font-size="23" font-weight="700" fill="#20352a">Welcome</text><text x="156" y="84" text-anchor="start" font-size="16" font-weight="400" fill="#40594a">Initial state · plate off</text>
+<rect x="141" y="149" width="210" height="62" rx="9" fill="#ffffff" stroke="#385a47" stroke-width="1.7"/><text x="156" y="178" text-anchor="start" font-size="23" font-weight="700" fill="#20352a">SelectTime</text><text x="156" y="202" text-anchor="start" font-size="16" font-weight="400" fill="#40594a">Flash difficulty buttons</text>
+<rect x="141" y="267" width="210" height="62" rx="9" fill="#e0ebe1" stroke="#385a47" stroke-width="1.7"/><text x="156" y="296" text-anchor="start" font-size="23" font-weight="700" fill="#20352a">Cooking</text><text x="156" y="320" text-anchor="start" font-size="16" font-weight="400" fill="#40594a">Drive plate and score hits</text>
+<rect x="141" y="394" width="210" height="62" rx="9" fill="#ffffff" stroke="#385a47" stroke-width="1.7"/><text x="156" y="423" text-anchor="start" font-size="23" font-weight="700" fill="#20352a">ReturnFood</text><text x="156" y="447" text-anchor="start" font-size="16" font-weight="400" fill="#40594a">Stop plate and cue return</text>
+<rect x="141" y="529" width="210" height="62" rx="9" fill="#e0ebe1" stroke="#385a47" stroke-width="1.7"/><text x="156" y="558" text-anchor="start" font-size="23" font-weight="700" fill="#20352a">Won</text><text x="156" y="582" text-anchor="start" font-size="16" font-weight="400" fill="#40594a">Ding and dispense</text>
+<rect x="539" y="191" width="170" height="62" rx="9" fill="#f8e8dd" stroke="#9f3627" stroke-width="1.7"/><text x="554" y="220" text-anchor="start" font-size="23" font-weight="700" fill="#20352a">IdleTimeout</text><text x="554" y="244" text-anchor="start" font-size="16" font-weight="400" fill="#40594a">Show TOO SLOW</text>
+<rect x="539" y="320" width="170" height="62" rx="9" fill="#f8e8dd" stroke="#9f3627" stroke-width="1.7"/><text x="554" y="349" text-anchor="start" font-size="23" font-weight="700" fill="#20352a">Lost</text><text x="554" y="373" text-anchor="start" font-size="16" font-weight="400" fill="#40594a">Show TIME UP</text>
+</g>
+</svg>

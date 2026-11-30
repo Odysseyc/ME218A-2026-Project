@@ -53,7 +53,14 @@
 </tr>
 </tbody>
 </table>
-</details></section><section class="section" id="state-machine"><h2>Game states</h2><p>Lift the food, select a time, hit 16 targets, then return the food. Each transition controls which inputs the game accepts and which outputs it enables.</p><details class="reference-fold"><summary>State transitions and outputs</summary><table>
+</details></section><section class="section" id="state-machine"><h2>Game state machine</h2>
+<figure>
+  <picture>
+    <source media="(max-width: 42rem)" srcset="assets/game-state-machine-mobile.svg">
+    <img src="assets/game-state-machine.svg" width="878" height="624" loading="lazy" alt="GameService transitions from Welcome through difficulty selection and play. A timed food return completes the win. The table below lists every transition.">
+  </picture>
+  <figcaption><a href="assets/game-state-machine.svg">Open the full-size diagram</a> · <a href="code/ProjectSource--GameService.c.html">GameService.c</a></figcaption>
+</figure><details class="reference-fold"><summary>State transitions and outputs</summary><table>
 <thead>
 <tr>
   <th>State</th>

@@ -1,0 +1,22 @@
+﻿Part,Reference,Qty,Supplier,Unit Cost,Total Cost
+Buzzer,BZ1,1.0,Lab 64,,
+0.1μF Capacitor,"C1,C2,C4, C5, C7, C10",3.0,Given,,
+10μF Capacitor,C6,1.0,Given,,
+100μF Capacitor,"C8,C9",2.0,AMPS,0.15,0.3
+LED ,"D1,D3,D4,D5,D6,D7,D8,D9,D10,D11,D12,D13",12.0,Lab 64,,
+Diode,D2,1.0,AMPS,0.2,0.2
+CP2102,J1,1.0,Given,,
+Hall Sensors,"J4, J5, J6, J7, J8",5.0,AMPS,1.8,9
+Servos,"M1, M2",2.0,Lab 64,,
+MPLAB_Snap,PRG1,1.0,Given,,
+2N3904 Transistor,Q1,1.0,AMPS,0.2,0.2
+1k Resistor,"R1, R3",2.0,Given,,
+10k Resistor,"R2, R4",2.0,Given,,
+330 Resistor,"R5,R6,R7,R8,R9,R10,R11,R12,R13,R14,R15,R16",12.0,Given,,
+Switch,"SW1, SW2, SW3, SW4",4.0,Given,,
+PIC32MX170F256B,U1,1.0,Given,,
+74xxx244,U2,1.0,Given,,
+LED Matrix,"U3, U4",2.0,Given,,
+74xxx595,"U5,U6",2.0,Given,,
+Potentiometer,RV1,1.0,Lab 64,,
+,,,,Grand Total,9.7

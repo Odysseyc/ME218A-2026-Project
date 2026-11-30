@@ -7,15 +7,20 @@
   <a class="brand" href="index.html" aria-label="Karl’s Kitchen home"><img class="brand-icon" src="assets/favicon.svg" width="34" height="34" alt="">Karl’s Kitchen</a>
   <nav aria-label="Main navigation"><a href="hardware.html">Hardware</a><a href="software.html">Software</a><a href="downloads.html">Files</a></nav>
 </div></header>
-<main id="main"><div class="page-head"><h1>Gems of Wisdom</h1><p class="lead">What we learned building Karl’s Kitchen.</p></div><div class="wisdom-grid"><article><h2>Map the pins together</h2><p>Our motor-direction signals competed with analog Hall inputs. Spare outputs on the second 595 freed those PIC pins and left PWM on the dedicated output-compare pins.</p>
-</article><article><h2>Give the ADC one owner</h2><p>All five Hall sensors and the knob share one acquisition module. Services read the stored samples or receive events, so they never have to reconfigure the same ADC.</p>
-</article><article><h2>Choose what the knob means</h2><p>We mapped knob position to plate angle. Encoder feedback closes the loop. Matching the two positions at the start of each game keeps the plate still until the player moves the knob.</p>
-</article><article><h2>Wait for the direction to latch</h2><p>Our direction command passes through a second service and a shift register. A tagged acknowledgement tells the motor controller when its own direction change has reached the outputs.</p>
-</article><article><h2>Tune with the mechanism attached</h2><p>Starting the plate takes more drive than keeping it moving. We set a minimum running duty and a higher startup ceiling. For the timed dispenser, check that a treat actually comes out on each run.</p>
-</article><article><h2>Keep targets on a fixed beat</h2><p>Schedule the next target from the start of the time slot. Fast hits then leave a short dark interval. If the service runs late, skip the missed slots to avoid a burst of targets.</p>
-</article><article><h2>Measure the magnet at rest</h2><p>A slightly shifting food magnet can look like several pickups. Two thresholds and three stable readings gave the pickup sensor distinct present and removed events.</p>
-</article><article><h2>Keep the tested revision</h2><p>Record the firmware and schematic revision together. An older README can describe a pin assignment or control mode that changed during integration.</p>
-</article></div></main>
+<main id="main"><div class="page-head"><h1>Gems of Wisdom</h1><p class="lead">What we learned building Karl’s Kitchen.</p></div><section class="section" aria-labelledby="mechanical-lessons"><h2 id="mechanical-lessons">Mechanical</h2>
+<div class="wisdom-grid"><article><h3>Leave a way to reach the circuit</h3><p>Our modular housing came apart when something went wrong. With the housing open, we could reach the circuit to test a connection.</p></article>
+<article><h3>Prototype moving parts early</h3><p>Try the plate stand and dispenser mechanism before committing to the final housing. It’s easier to change a mount or chute while you can still reach it.</p></article>
+<article><h3>Pick units at the first meeting</h3><p>Agree on millimetres or inches before anyone starts modeling. Put the units on every drawing, especially where a printed part meets a laser-cut panel.</p></article></div></section>
+<section class="section" aria-labelledby="electrical-lessons"><h2 id="electrical-lessons">Electrical and software</h2>
+<div class="wisdom-grid"><article><h3>Start at the pins</h3><p>Check the chip orientation and physical pin numbers against the schematic, then trace one connection at a time. Our motor-direction signals competed with analog Hall inputs. Spare outputs on the second 595 freed those PIC pins and left PWM on the dedicated output-compare pins.</p>
+</article><article><h3>Give the ADC one owner</h3><p>All five Hall sensors and the knob share one acquisition module. Services read the stored samples or receive events, so they never have to reconfigure the same ADC.</p>
+</article><article><h3>Choose what the knob means</h3><p>We mapped knob position to plate angle. Encoder feedback closes the loop. Matching the two positions at the start of each game keeps the plate still until the player moves the knob.</p>
+</article><article><h3>Wait for the direction to latch</h3><p>Our direction command passes through a second service and a shift register. A tagged acknowledgement tells the motor controller when its own direction change has reached the outputs.</p>
+</article><article><h3>Tune with the mechanism attached</h3><p>Starting the plate takes more drive than keeping it moving. We set a minimum running duty and a higher startup ceiling. For the timed dispenser, check that a treat actually comes out on each run.</p>
+</article><article><h3>Keep targets on a fixed beat</h3><p>Schedule the next target from the start of the time slot. Fast hits then leave a short dark interval. If the service runs late, skip the missed slots to avoid a burst of targets.</p>
+</article><article><h3>Measure the magnet at rest</h3><p>A slightly shifting food magnet can look like several pickups. Two thresholds and three stable readings gave the pickup sensor distinct present and removed events.</p>
+</article><article><h3>Keep the tested revision</h3><p>Record the firmware and schematic revision together. An older README can describe a pin assignment or control mode that changed during integration.</p>
+</article></div></section></main>
 <footer><div class="footer-inner">
   <div><strong>ME218A · Team 3</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div>
   <div class="footer-links"><a href="index.html#report">Report index</a><a href="downloads.html">Project files</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">GitHub</a></div>
