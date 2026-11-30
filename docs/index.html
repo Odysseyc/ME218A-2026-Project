@@ -1,55 +1,41 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Project report · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
-<meta name="theme-color" content="#17222c"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"></head>
+<meta name="theme-color" content="#fbfaf6"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="header-inner"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">K<span>K</span></span><span>Karl’s Kitchen<small>ME218A · Team 3 · Fall 2026</small></span></a><nav aria-label="Main navigation"><a href="index.html" aria-current="page">Overview</a><a href="hardware.html">Hardware</a><a href="software.html">Software</a><a href="bom.html">BOM</a><a href="wisdom.html">Gems of Wisdom</a></nav></div></header>
-<main id="main"><section class="hero"><div><p class="eyebrow">A microwave-inspired reaction game</p><h1>Turn the plate.<br>Beat the clock.</h1><p class="lead">Guide a magnet-bearing food piece toward the lights. Cook up 16 hits, return the food, and collect your treat.</p><div class="actions"><a class="button" href="function.html">How it works</a><a class="button secondary" href="hardware.html">Explore the build</a></div></div><figure class="hero-media"><a href="assets/assembly-isometric.png"><img src="assets/assembly-isometric.png" alt="CAD rendering of the microwave game enclosure" loading="lazy"></a><figcaption>CAD design model · the built prototype may differ.</figcaption></figure></section>
-<div class="stats"><div><strong>16 hits</strong><span>to fill the cooking meter</span></div><div><strong>3 modes</strong><span>75, 60, or 45 seconds</span></div><div><strong>2 motors</strong><span>plate and treat dispenser</span></div><div><strong>1 PIC32</strong><span>event-driven control</span></div></div>
-<section><p class="eyebrow">The experience</p><h2>Four steps to a well-earned treat.</h2><ol class="steps"><li><h3>Pick up</h3><p>Lift the food from its magnetic pickup spot and place it on the plate.</p></li><li><h3>Choose</h3><p>Press a difficulty button. The plate and knob align at their current positions.</p></li><li><h3>Follow</h3><p>Turn the knob to reach each illuminated target before it goes dark.</p></li><li><h3>Return</h3><p>After 16 hits, return the food within 10 seconds to trigger the reward.</p></li></ol></section>
-<section class="section split"><div><p class="eyebrow">The engineering</p><h2>Sensing, motion,<br>and a little competition.</h2><p>Five Hall sensors detect the food’s magnet. A potentiometer commands plate position, while an encoder measures movement. Separate firmware services coordinate game decisions, motor control, lights, and the LED matrices.</p><a href="software.html">See the software architecture</a></div><div class="panel"><h3>Same goal. Different pace.</h3><table>
-<thead>
-<tr>
-  <th>Parameter</th>
-  <th style="text-align:right;">Easy</th>
-  <th style="text-align:right;">Medium</th>
-  <th style="text-align:right;">Hard</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-  <td>Game duration</td>
-  <td style="text-align:right;">75 s</td>
-  <td style="text-align:right;">60 s</td>
-  <td style="text-align:right;">45 s</td>
-</tr>
-<tr>
-  <td>Target lit time</td>
-  <td style="text-align:right;">2.0 s</td>
-  <td style="text-align:right;">1.7 s</td>
-  <td style="text-align:right;">1.0 s</td>
-</tr>
-<tr>
-  <td>Target start interval</td>
-  <td style="text-align:right;">2.5 s</td>
-  <td style="text-align:right;">2.5 s</td>
-  <td style="text-align:right;">2.5 s</td>
-</tr>
-<tr>
-  <td>Dark interval after an unhit target</td>
-  <td style="text-align:right;">0.5 s</td>
-  <td style="text-align:right;">0.8 s</td>
-  <td style="text-align:right;">1.5 s</td>
-</tr>
-<tr>
-  <td>Successful hits required</td>
-  <td style="text-align:right;">16</td>
-  <td style="text-align:right;">16</td>
-  <td style="text-align:right;">16</td>
-</tr>
-</tbody>
-</table>
-<p class="small">Targets start every 2.5 seconds. A quick hit never advances the next target. The earliest possible sixteenth target starts at 37.5 seconds.</p></div></section>
-<section class="section"><p class="eyebrow">Project report</p><h2>Inside the build.</h2><div class="report-list"><a href="function.html"><strong>Function description</strong><span>A printable, one-page explanation</span></a><a href="hardware.html"><strong>Hardware &amp; mechanical design</strong><span>Schematics, pin map, dimensioned drawings, CAD</span></a><a href="software.html"><strong>Software</strong><span>State machine, pseudocode, full code and header listings</span></a><a href="bom.html"><strong>Bill of materials</strong><span>Parts inventory and procurement notes</span></a><a href="wisdom.html"><strong>Gems of Wisdom</strong><span>Lessons for future ME218 teams</span></a></div></section></main>
-<footer><div><strong>Karl’s Kitchen</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div><div><a href="downloads.html">Files &amp; source notes</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">Team repository</a><p>Report draft · November 28, 2026<br>Firmware snapshot <a href="https://github.com/Odysseyc/ME218A-2026-Project/tree/dbec30d1433cb643a18c00ec5f02542090550f6f"><code>dbec30d</code></a></p></div></footer>
+<header class="site-header"><div class="header-inner">
+  <a class="brand" href="index.html" aria-label="Karl’s Kitchen home"><img class="brand-icon" src="assets/favicon.svg" width="34" height="34" alt="">Karl’s Kitchen</a>
+  <nav aria-label="Main navigation"><a href="hardware.html">Hardware</a><a href="software.html">Software</a><a href="downloads.html">Files</a></nav>
+</div></header>
+<main id="main">
+  <section class="cover" aria-labelledby="project-title">
+    <div class="cover-copy">
+      <p class="course-line">Stanford ME218A &nbsp;/&nbsp; Fall 2026</p>
+      <h1 id="project-title">Karl’s <span>Kitchen</span></h1>
+      <p class="cover-intro">A microwave-inspired reaction game. Turn the knob, chase the lights around the plate, and land 16 hits to earn a treat.</p>
+      <div class="actions"><a class="button" href="function.html">How to play</a><a class="text-link" href="#report">Explore the build</a></div>
+    </div>
+    <figure class="cover-art">
+      <img src="assets/assembly-hero.webp" width="1600" height="1200" fetchpriority="high" alt="Three-quarter CAD view of the game cabinet, with its round playing area, controls and dispenser.">
+      <figcaption class="figure-meta"><span>CAD assembly</span><span>490 × 435 × 330 mm</span></figcaption>
+    </figure>
+  </section>
+  <section class="report-index" id="report" aria-labelledby="report-title">
+    <div class="index-copy">
+      <h2 id="report-title">The build</h2>
+      <p>Get the editable CAD, circuit schematics, firmware, and parts list in one place.</p>
+      <a class="text-link" href="downloads/project-files.zip">Download project files (ZIP)</a>
+    </div>
+    <ul class="index-links">
+      <li><a href="hardware.html"><strong>Hardware</strong><span>Mechanisms, wiring and drawings</span></a></li>
+      <li><a href="software.html"><strong>Software</strong><span>Game logic, pseudocode and source</span></a></li>
+      <li><a href="bom.html"><strong>Bill of materials</strong><span>Components, quantities and costs</span></a></li>
+      <li><a href="wisdom.html"><strong>Gems of Wisdom</strong><span>Lessons from building the game</span></a></li>
+    </ul>
+  </section>
+</main>
+<footer><div class="footer-inner">
+  <div><strong>ME218A · Team 3</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div>
+  <div class="footer-links"><a href="index.html#report">Report index</a><a href="downloads.html">Project files</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">GitHub</a></div>
+</div></footer>
 <script src="assets/site.js" defer></script></body></html>
