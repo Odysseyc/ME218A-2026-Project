@@ -1,14 +1,30 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hardware &amp; mechanical design · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
-<meta name="theme-color" content="#fbfaf6"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"></head>
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="header-inner">
-  <a class="brand" href="index.html" aria-label="Karl’s Kitchen home"><img class="brand-icon" src="assets/favicon.svg" width="34" height="34" alt="">Karl’s Kitchen</a>
-  <nav aria-label="Main navigation"><a href="hardware.html" aria-current="page">Hardware</a><a href="software.html">Software</a><a href="downloads.html">Files</a></nav>
-</div></header>
-<main id="main"><div class="page-head"><h1>Hardware</h1><p class="lead">Schematics, pin connections, and dimensioned drawings for the plate and dispenser.</p></div><div class="toc"><a href="#circuits">Circuits</a><a href="#signals">Pin map</a><a href="#mechanics">Mechanical design</a></div>
-<section class="section" id="circuits"><h2>Electrical schematics</h2><p>The PIC32 reads the food magnet and controls two motors, the button and target LEDs, and two matrix displays.</p><div class="actions"><a class="button" href="downloads/electrical-schematics.pdf">Corrected schematic PDF</a><a class="button secondary" href="downloads/kicad-source-nov16.zip">KiCad source</a></div><aside class="note"><strong><a href="downloads/current-firmware-wiring-correction-appendix.pdf">Wiring corrections</a></strong> · The November 16 DRAFT 6 sheets show PIC → U6 → U5. The firmware sends data to U5 first (buzzer, plate and button LEDs), then U6 (pickup LEDs and motor direction). The drawings label the buttons 30/45/60. The firmware uses hard 45, medium 60 and easy 75. Check the installed 595 variant and supply before wiring. The pin map reflects the firmware; the assembled circuit still needs verification.</aside><div class="schematics"><figure class=""><a href="assets/schematic-page-1.png"><img src="assets/schematic-page-1.png" alt="Core electronics schematic, sheet one" loading="lazy"></a><figcaption>Core electronics · PIC32, Hall inputs, displays, buttons, and power.</figcaption></figure><figure class=""><a href="assets/schematic-page-2.png"><img src="assets/schematic-page-2.png" alt="Actuator schematic, sheet two" loading="lazy"></a><figcaption>Actuators · L298N, encoder dividers, programming selectors, and potentiometer.</figcaption></figure></div></section><section class="section" id="signals"><h2>Pin map</h2><p>The pin numbers below are physical pins on the 28-pin PIC32MX170F256B. Motor and logic supplies share ground.</p><details class="reference-fold"><summary>PIC pins, shift registers and serial wiring</summary><table>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="26" height="26" alt="">Karl’s Kitchen</a>
+    <nav aria-label="Main navigation"><a href="index.html#report">Contents</a><a href="downloads.html">Files</a></nav>
+  </div>
+</header>
+<main id="main">
+<div class="page-head">
+  <h1>Hardware</h1>
+  <div class="actions"><a href="#signals">PIC32 pin map</a><a href="#mechanics">Mechanical design</a></div>
+</div>
+<section class="section" id="circuits">
+  <h2>Electrical schematics</h2>
+  <p>The sheets below show the November 16 design. Use the <a href="downloads/electrical-schematics.pdf">corrected schematic (PDF)</a> for the shift-register chain and button assignments.</p>
+  <div class="schematics"><figure><a href="assets/schematic-page-1.png"><img src="assets/schematic-page-1.png" alt="Core electronics schematic, sheet one" loading="lazy"></a><figcaption>PIC32, sensors, displays and power.</figcaption></figure><figure><a href="assets/schematic-page-2.png"><img src="assets/schematic-page-2.png" alt="Actuator schematic, sheet two" loading="lazy"></a><figcaption>Motor driver, encoder and potentiometer.</figcaption></figure></div>
+  <details class="reference-fold"><summary>Wiring revisions and KiCad files</summary>
+    <p>The drawing shows PIC → U6 → U5. The firmware expects PIC → U5 → U6. It assigns hard, medium and easy to 45, 60 and 75 seconds, respectively. The drawing still labels the buttons 30, 45 and 60. Verify the fitted 595 variants, supply voltages and wiring against the firmware.</p>
+    <p><a href="downloads/current-firmware-wiring-correction-appendix.pdf">Wiring corrections (PDF)</a> · <a href="downloads/kicad-source-nov16.zip">Editable KiCad files (ZIP)</a></p>
+  </details>
+  <details class="reference-fold"><summary>PIC32 pin map and serial wiring</summary>
+    <p id="signals">Physical pin numbers for the 28-pin PIC32MX170F256B. The motor and logic supplies share ground.</p>
+    <table>
 <thead>
 <tr>
   <th style="text-align:right;">PIC pin</th>
@@ -124,15 +140,24 @@
 </tr>
 </tbody>
 </table>
-
-<p>U5 drives the buzzer on QA, the north, east, south and west lights on QB–QE, and the button LEDs on QF–QH. U5 pin 9 (QH′) feeds U6 pin 14 (SER). U6 drives the pickup LEDs on QA–QE and L298N IN3/IN4 on QF/QG (pins 5 and 6). U6 QH is unused.</p>
-
-<p>The dispenser runs in one direction with IN1 at 3.3 V and IN2 at ground. Remove both H-bridge enable jumpers for PIC control.</p><p>Serial uses 115200 baud, 8 data bits, no parity and one stop bit. PIC RX is RB6, and TX is RB7. The alternate <code>USE_RB2_3</code> mapping is disabled.</p></details></section><section class="section" id="mechanics"><h2>Mechanical design</h2><p>The mechanical build has a housing, a plate stand and a treat dispenser. We modeled the housing in Fusion 360 and laser-cut the panels from Duron and acrylic. We could take the housing apart to reach the electronics during debugging.</p>
-<figure><a href="assets/enclosure-fusion.png"><img src="assets/enclosure-fusion.png" width="1011" height="557" loading="lazy" alt="Bare housing in Fusion 360, with a circular plate opening on the left and openings for the controls and dispenser on the right."></a><figcaption>Fusion 360 model of the bare housing, showing the openings for the turntable, controls and dispenser.</figcaption></figure>
-<p>A printed mount and hub support the motorized plate. In the dispenser, a second motor turns a wheel to release treats through a chute into the tray.</p>
-<p>The CAD-derived drawings use millimetres. The team’s separate housing assembly drawing gives a 1:8 scale and leaves the dimension units unspecified. Our build notes identify ½-inch Duron and also mention acrylic, whose thickness is unconfirmed. The shared STEP model uses 3.8 mm panels. Measure the stock before cutting new tabs.</p><div class="actions"><a class="button" href="downloads/team-assembly-drawing.pdf">Housing assembly drawing (PDF)</a><a class="button secondary" href="downloads/mechanical-drawings.pdf">CAD-derived drawings (PDF)</a><a class="button secondary" href="downloads/mechanical-cad.zip">CAD files (ZIP)</a></div><figure class=""><a href="assets/assembly-dimensions.svg"><img src="assets/assembly-dimensions.svg" alt="Orthographic assembly views with overall CAD dimensions" loading="lazy"></a><figcaption>Assembly envelope and relative scale from the STEP model.</figcaption></figure><details class="reference-fold"><summary>Panel and actuator detail drawings</summary><figure class=""><a href="assets/panel-dimensions.svg"><img src="assets/panel-dimensions.svg" alt="Laser-cut panel outlines and dimensions in millimetres" loading="lazy"></a><figcaption>Laser-cut panel dimensions from the DXF files.</figcaption></figure><figure class=""><a href="assets/actuator-mechanics.svg"><img src="assets/actuator-mechanics.svg" alt="Plate and dispenser mechanism components with dimensions" loading="lazy"></a><figcaption>Motor and dispenser parts from the shared CAD.</figcaption></figure></details></section></main>
-<footer><div class="footer-inner">
-  <div><strong>ME218A · Team 3</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div>
-  <div class="footer-links"><a href="index.html#report">Report index</a><a href="downloads.html">Project files</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">GitHub</a></div>
-</div></footer>
+    <p><strong>U5.</strong> QA drives the buzzer, QB–QE the four plate LEDs (north, east, south, west), and QF–QH the button LEDs. Pin 9 (QH′) feeds U6 pin 14 (SER).</p>
+    <p><strong>U6.</strong> QA–QE drive the pickup LEDs. QF and QG (pins 5 and 6) drive L298N IN3 and IN4. QH is unused.</p>
+    <p><strong>Dispenser.</strong> For one-way rotation, connect IN1 to 3.3 V and IN2 to ground. Remove both H-bridge enable jumpers for PIC control.</p>
+    <p><strong>Serial.</strong> Use 115200 baud, 8 data bits, no parity and 1 stop bit. RX is RB6 and TX is RB7. The alternate <code>USE_RB2_3</code> mapping is disabled.</p>
+  </details>
+</section>
+<section class="section" id="mechanics">
+  <h2>Mechanical design</h2>
+  <p>We modeled the housing in Fusion 360 and laser-cut it from Duron and acrylic. The housing comes apart to expose the circuit. A printed mount and hub support the motorized plate. A second motor turns a wheel that drops treats through a chute.</p>
+  <figure><a href="assets/enclosure-fusion.png"><img src="assets/enclosure-fusion.png" width="1011" height="557" loading="lazy" alt="Bare housing in Fusion 360, with a circular plate opening on the left and openings for the controls and dispenser on the right."></a><figcaption>Bare housing with openings for the plate, controls and dispenser.</figcaption></figure>
+  <p><a href="downloads/team-assembly-drawing.pdf">Housing assembly drawing (PDF)</a> · <a href="downloads/mechanical-cad.zip">CAD files (ZIP)</a></p>
+  <details class="reference-fold"><summary>Dimensions and fabrication drawings</summary>
+    <p>The <a href="downloads/mechanical-drawings.pdf">CAD-derived drawings (PDF)</a> use millimetres. The team’s separate housing drawing specifies a 1:8 scale and leaves the dimension units unspecified. The build notes specify ½-inch Duron. The acrylic thickness is unconfirmed. The shared STEP model uses 3.8 mm panels, so measure the stock before cutting replacement tabs.</p>
+    <figure class=""><a href="assets/assembly-dimensions.svg"><img src="assets/assembly-dimensions.svg" alt="Orthographic assembly views with overall CAD dimensions" loading="lazy"></a><figcaption>Assembly envelope and relative scale from the STEP model.</figcaption></figure>
+    <figure class=""><a href="assets/panel-dimensions.svg"><img src="assets/panel-dimensions.svg" alt="Laser-cut panel outlines and dimensions in millimetres" loading="lazy"></a><figcaption>Laser-cut panel dimensions from the DXF files.</figcaption></figure>
+    <figure class=""><a href="assets/actuator-mechanics.svg"><img src="assets/actuator-mechanics.svg" alt="Plate and dispenser mechanism components with dimensions" loading="lazy"></a><figcaption>Motor and dispenser parts from the shared CAD.</figcaption></figure>
+  </details>
+</section>
+</main>
+<footer class="footer-inner"><a href="index.html#report">Report contents</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">GitHub repository</a></footer>
 <script src="assets/site.js" defer></script></body></html>

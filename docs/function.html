@@ -1,26 +1,37 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Function description · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
-<meta name="theme-color" content="#fbfaf6"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"></head>
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="header-inner">
-  <a class="brand" href="index.html" aria-label="Karl’s Kitchen home"><img class="brand-icon" src="assets/favicon.svg" width="34" height="34" alt="">Karl’s Kitchen</a>
-  <nav aria-label="Main navigation"><a href="hardware.html">Hardware</a><a href="software.html">Software</a><a href="downloads.html">Files</a></nav>
-</div></header>
-<main id="main"><div class="page-head"><h1>How to play</h1><p class="lead">Turn the plate to reach the lit targets. Return the food to collect a treat.</p><p class="actions print-link"><a class="button secondary" href="downloads/function-description.pdf">One-page PDF</a> <button class="button secondary" type="button" data-print>Print</button></p></div><article class="prose function-description"><p>Karl’s Kitchen is a microwave-inspired reaction game by Christopher Luey, Jeremy Merritt, Alison Peckham, and Adam Sabet. The player steers a magnetic food piece around a motorized plate with a knob.</p>
-    <h2>Start a game</h2>
-    <p>Lift the food from its pickup spot, place it on the plate, and press a difficulty button. A Hall sensor detects removal. Pressing the button confirms placement.</p>
-    <table><thead><tr><th scope="col">Difficulty</th><th scope="col">Game time</th><th scope="col">Target stays lit</th></tr></thead><tbody><tr><th scope="row">Easy</th><td>75 s</td><td>2 s</td></tr><tr><th scope="row">Medium</th><td>60 s</td><td>1.7 s</td></tr><tr><th scope="row">Hard</th><td>45 s</td><td>1 s</td></tr></tbody></table>
-    <h2>Hit the targets</h2>
-    <p>One of four target LEDs lights up every 2.5 seconds. Turn the knob to steer the food to it before it goes dark. A hit turns the light off and fills two of the progress display’s 32 columns. The second LED matrix shows time remaining. The next target appears on schedule, even after an early hit.</p>
-    <p>The knob sets a target angle. The PIC32 reads the motor encoder and drives the L298N H-bridge until the plate reaches that angle. It matches the starting knob and plate positions when the game begins so the plate starts still. Plate control runs only during play.</p>
-    <h2>Collect the treat</h2>
-    <p>Score 16 hits before time runs out. Twelve targets appear in the first 30 seconds. A win requires more than 30 seconds of play, and the earliest sixteenth target appears at 37.5 seconds.</p>
-    <p>After the final hit, the plate stops and the lights flash. Return the food to its pickup spot within 10 seconds. The display shows DING, the buzzer sounds, the lights celebrate, and the dispenser runs once for 3.5 seconds. If the return window expires, the welcome screen reappears.</p>
-    <p>Running out of game time stops the plate and displays TIME UP. After 20 seconds without activity the game also ends. In the documented firmware, turning the knob or newly reaching a plate Hall sensor resets the inactivity timer. Sensing, game rules, displays, and motor control run in separate event-driven modules.</p>
-    </article></main>
-<footer><div class="footer-inner">
-  <div><strong>ME218A · Team 3</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div>
-  <div class="footer-links"><a href="index.html#report">Report index</a><a href="downloads.html">Project files</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">GitHub</a></div>
-</div></footer>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="26" height="26" alt="">Karl’s Kitchen</a>
+    <nav aria-label="Main navigation"><a href="index.html#report">Contents</a><a href="downloads.html">Files</a></nav>
+  </div>
+</header>
+<main id="main">
+  <div class="page-head"><h1>How to play</h1><a href="downloads/function-description.pdf">One-page guide (PDF)</a></div>
+  <article class="prose play">
+    <h2>Start</h2>
+    <p>Lift the magnetic food from its pickup spot, place it on the plate, and press a difficulty button.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Difficulty</th><th scope="col">Game time</th><th scope="col">Target stays lit</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Easy</th><td>75 seconds</td><td>2 seconds</td></tr>
+        <tr><th scope="row">Medium</th><td>60 seconds</td><td>1.7 seconds</td></tr>
+        <tr><th scope="row">Hard</th><td>45 seconds</td><td>1 second</td></tr>
+      </tbody>
+    </table></div>
+    <h2>Follow the lights</h2>
+    <p>Turn the knob to bring the food to the lit target before it goes dark. A target appears every 2.5 seconds. Each hit fills two columns on the progress display. The other display shows the time left.</p>
+    <h2>Collect a treat</h2>
+    <p>Land 16 hits before time runs out, then return the food to the pickup spot within 10 seconds. When the display reads <strong>DING</strong>, the dispenser runs.</p>
+    <details><summary>Timing and controls</summary>
+      <p>A sensor detects when the food leaves the pickup spot. Pressing a difficulty button confirms placement. At the start of play the controller matches the knob to the current plate position. As you turn it, encoder feedback guides the plate to the new angle.</p>
+      <p>Twelve targets appear in the first 30 seconds. The earliest sixteenth target appears at 37.5 seconds. During play, a knob movement or a fresh arrival at a plate sensor resets the 20-second inactivity timer in the documented firmware.</p>
+      <p>The plate stops when play ends. Running out of time displays <strong>TIME UP</strong>. Missing the food-return window brings back the welcome screen. A successful return sounds the buzzer, flashes the lights and runs the dispenser once for 3.5 seconds.</p>
+    </details>
+  </article>
+</main>
+<footer class="footer-inner"><a href="index.html#report">Report contents</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">GitHub repository</a></footer>
 <script src="assets/site.js" defer></script></body></html>

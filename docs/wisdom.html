@@ -1,28 +1,43 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gems of Wisdom · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
-<meta name="theme-color" content="#fbfaf6"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"></head>
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="header-inner">
-  <a class="brand" href="index.html" aria-label="Karl’s Kitchen home"><img class="brand-icon" src="assets/favicon.svg" width="34" height="34" alt="">Karl’s Kitchen</a>
-  <nav aria-label="Main navigation"><a href="hardware.html">Hardware</a><a href="software.html">Software</a><a href="downloads.html">Files</a></nav>
-</div></header>
-<main id="main"><div class="page-head"><h1>Gems of Wisdom</h1><p class="lead">What we learned building Karl’s Kitchen.</p></div><section class="section" aria-labelledby="mechanical-lessons"><h2 id="mechanical-lessons">Mechanical</h2>
-<div class="wisdom-grid"><article><h3>Leave a way to reach the circuit</h3><p>Our modular housing came apart when something went wrong. With the housing open, we could reach the circuit to test a connection.</p></article>
-<article><h3>Prototype moving parts early</h3><p>Try the plate stand and dispenser mechanism before committing to the final housing. It’s easier to change a mount or chute while you can still reach it.</p></article>
-<article><h3>Pick units at the first meeting</h3><p>Agree on millimetres or inches before anyone starts modeling. Put the units on every drawing, especially where a printed part meets a laser-cut panel.</p></article></div></section>
-<section class="section" aria-labelledby="electrical-lessons"><h2 id="electrical-lessons">Electrical and software</h2>
-<div class="wisdom-grid"><article><h3>Start at the pins</h3><p>Check the chip orientation and physical pin numbers against the schematic, then trace one connection at a time. Our motor-direction signals competed with analog Hall inputs. Spare outputs on the second 595 freed those PIC pins and left PWM on the dedicated output-compare pins.</p>
-</article><article><h3>Give the ADC one owner</h3><p>All five Hall sensors and the knob share one acquisition module. Services read the stored samples or receive events, so they never have to reconfigure the same ADC.</p>
-</article><article><h3>Choose what the knob means</h3><p>We mapped knob position to plate angle. Encoder feedback closes the loop. Matching the two positions at the start of each game keeps the plate still until the player moves the knob.</p>
-</article><article><h3>Wait for the direction to latch</h3><p>Our direction command passes through a second service and a shift register. A tagged acknowledgement tells the motor controller when its own direction change has reached the outputs.</p>
-</article><article><h3>Tune with the mechanism attached</h3><p>Starting the plate takes more drive than keeping it moving. We set a minimum running duty and a higher startup ceiling. For the timed dispenser, check that a treat actually comes out on each run.</p>
-</article><article><h3>Keep targets on a fixed beat</h3><p>Schedule the next target from the start of the time slot. Fast hits then leave a short dark interval. If the service runs late, skip the missed slots to avoid a burst of targets.</p>
-</article><article><h3>Measure the magnet at rest</h3><p>A slightly shifting food magnet can look like several pickups. Two thresholds and three stable readings gave the pickup sensor distinct present and removed events.</p>
-</article><article><h3>Keep the tested revision</h3><p>Record the firmware and schematic revision together. An older README can describe a pin assignment or control mode that changed during integration.</p>
-</article></div></section></main>
-<footer><div class="footer-inner">
-  <div><strong>ME218A · Team 3</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div>
-  <div class="footer-links"><a href="index.html#report">Report index</a><a href="downloads.html">Project files</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">GitHub</a></div>
-</div></footer>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="26" height="26" alt="">Karl’s Kitchen</a>
+    <nav aria-label="Main navigation"><a href="index.html#report">Contents</a><a href="downloads.html">Files</a></nav>
+  </div>
+</header>
+<main id="main">
+<div class="page-head"><h1>Gems of Wisdom</h1></div>
+<section class="section" aria-labelledby="mechanical-lessons">
+  <h2 id="mechanical-lessons">Mechanical</h2>
+  <ul>
+    <li>Make the housing easy to take apart. Removable panels let us reach the circuit when a connection needed debugging.</li>
+    <li>Prototype the plate stand and dispenser early, while the mounts and chute are easy to change.</li>
+    <li>Agree on inches or millimetres at the first meeting. Label the units wherever printed parts meet laser-cut panels.</li>
+  </ul>
+</section>
+<section class="section" aria-labelledby="electrical-lessons">
+  <h2 id="electrical-lessons">Electrical</h2>
+  <ul>
+    <li>Start with chip orientation and physical pin numbers. Trace one signal at a time against the schematic.</li>
+    <li>Reserve the analog pins for sensing and the PWM pins for motor speed. We moved motor direction to spare outputs on the second shift register.</li>
+    <li>Measure the food magnet at rest. Separate thresholds and three stable samples kept small movements from triggering repeated pickups.</li>
+    <li>Tune the motors with the mechanisms attached. The plate needed more duty to start than to keep turning. Check that each dispenser run releases a treat.</li>
+  </ul>
+</section>
+<section class="section">
+  <h2>Firmware</h2>
+  <ul>
+    <li>Give one module control of the ADC. The five Hall sensors and the knob share its samples.</li>
+    <li>Match the knob and plate positions at game start. The encoder can then guide the plate to the selected angle without a startup jump.</li>
+    <li>Wait for the shift register to latch the requested direction before driving the motor. A tagged acknowledgment identifies the right command.</li>
+    <li>Schedule each target from the start of its slot. An early hit leaves a dark interval. Skip missed slots so targets stay evenly spaced.</li>
+    <li>Record the tested firmware and schematic revisions together so the next builder can find the matching pin map.</li>
+  </ul>
+</section>
+</main>
+<footer class="footer-inner"><a href="index.html#report">Report contents</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">GitHub repository</a></footer>
 <script src="assets/site.js" defer></script></body></html>

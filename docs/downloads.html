@@ -1,15 +1,58 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Files &amp; source notes · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
-<meta name="theme-color" content="#fbfaf6"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"></head>
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="header-inner">
-  <a class="brand" href="index.html" aria-label="Karl’s Kitchen home"><img class="brand-icon" src="assets/favicon.svg" width="34" height="34" alt="">Karl’s Kitchen</a>
-  <nav aria-label="Main navigation"><a href="hardware.html">Hardware</a><a href="software.html">Software</a><a href="downloads.html" aria-current="page">Files</a></nav>
-</div></header>
-<main id="main"><div class="page-head"><h1>Downloads</h1><p class="lead">Printable drawings, editable design files, and the firmware used in the report.</p><div class="actions"><a class="button" href="downloads/project-files.zip">Download all project files (ZIP)</a></div></div><div class="file-groups"><section class="section"><h2>Game overview</h2><ul class="file-list"><li><a href="downloads/function-description.pdf">One-page function description (PDF)</a><small>Printable game overview</small></li></ul></section><section class="section"><h2>Electrical design</h2><ul class="file-list"><li><a href="downloads/electrical-schematics.pdf">Electrical schematics with wiring corrections (PDF)</a><small>Firmware pin map followed by both schematic sheets</small></li><li><a href="downloads/kicad-source-nov16.zip">Editable KiCad source (ZIP)</a><small>Schematic sheets, project and symbol libraries</small></li><li><a href="downloads/current-firmware-wiring-correction-appendix.pdf">Wiring corrections for the committed firmware (PDF)</a><small>Register order, voltage interface and button map</small></li><li><a href="downloads/team-schematic-nov16.pdf">Original electrical schematic (PDF)</a><small>Two-sheet shared design · November 16</small></li><li><a href="downloads/actuator-schematic-nov16.pdf">Actuator schematic (PDF)</a><small>Motor/encoder sheet only</small></li><li><a href="downloads/design-history.zip">Earlier engineering revisions (ZIP)</a><small>Prior schematics, wiring guides, pinouts, and state diagram</small></li></ul></section><section class="section"><h2>Mechanical design</h2><ul class="file-list"><li><a href="downloads/team-assembly-drawing.pdf">Team housing assembly drawing (PDF)</a><small>Original drawing by Alison Peckham</small></li><li><a href="downloads/mechanical-drawings.pdf">Dimensioned mechanical drawings (PDF)</a><small>Generated from shared CAD · millimetres</small></li><li><a href="downloads/mechanical-cad.zip">Complete mechanical CAD (ZIP)</a><small>DXF, STL and STEP</small></li><li><a href="downloads/cad-dimensions.json">CAD dimension provenance (JSON)</a><small>Machine-readable measurements and units</small></li><li><a href="downloads/cad-material-quantities.json">CAD material quantities (JSON)</a><small>Modeled panel areas and printed volumes</small></li><li><a href="assets/enclosure-fusion.png">Housing model (PNG)</a><small>Bare enclosure in Fusion 360</small></li></ul></section><section class="section"><h2>Firmware</h2><ul class="file-list"><li><a href="downloads/firmware-and-simulator.zip">Firmware and host simulator (ZIP)</a><small>49 device files and the 3 simulator files</small></li><li><a href="downloads/firmware-dbec30d.zip">Device source only (ZIP)</a><small>C files and headers for the PIC32</small></li><li><a href="assets/game-state-machine.svg">Game state diagram (SVG)</a><small>Firmware states and transitions</small></li><li><a href="assets/game-state-machine-mobile.svg">Game state diagram, vertical layout (SVG)</a><small>Same transitions in a narrow format</small></li></ul></section><section class="section"><h2>Bill of materials</h2><ul class="file-list"><li><a href="downloads/project-bom.xlsx">Budget workbook (XLSX)</a><small>Cost calculation and open inputs</small></li><li><a href="downloads/bill-of-materials.csv">Editable bill of materials (CSV)</a><small>Quantities, budget treatment and price sources</small></li><li><a href="downloads/mechanical-parts.csv">Mechanical parts inventory (CSV)</a><small>Designs; fabrication quantities and costs to verify</small></li><li><a href="downloads/bom-revisions.csv">Checkpoint BOM revisions (CSV)</a><small>Changes to the electrical design</small></li><li><a href="downloads/team-bom-nov8.csv">Team BOM, November 8 (CSV)</a><small>Original quantities and recorded prices</small></li></ul></section></div><section class="section prose"><h2>Report sources</h2><details class="reference-fold"><summary>Sources, revisions and course requirements</summary><ul><li>Firmware: team repository commit <code>dbec30d</code>, retrieved November 28, 2026.</li><li>Electrical: shared KiCad project and two-sheet PDF dated November 16, 2026, revision DRAFT 6.</li><li>Mechanical: shared CAD folder, retrieved November 28, 2026. Dimensions are derived from the source files.</li><li>Report requirements: ME218a_F26_Project_Spec_V2, Report section.</li></ul><p>The ME218A Fall 2026 specification requires a hosted report, a one-page function description, schematics, dimensioned drawings, a complete bill of materials, pseudocode, C and header listings, and Gems of Wisdom.</p><p>The <a href="bom.html">bill of materials</a> explains which values come from team records and which use price references. The shared schematic and CAD describe the design revisions listed above.</p></details></section></main>
-<footer><div class="footer-inner">
-  <div><strong>ME218A · Team 3</strong><p>Christopher Luey · Jeremy Merritt · Alison Peckham · Adam Sabet</p></div>
-  <div class="footer-links"><a href="index.html#report">Report index</a><a href="downloads.html">Project files</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">GitHub</a></div>
-</div></footer>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="26" height="26" alt="">Karl’s Kitchen</a>
+    <nav aria-label="Main navigation"><a href="index.html#report">Contents</a><a href="downloads.html" aria-current="page">Files</a></nav>
+  </div>
+</header>
+<main id="main">
+<div class="page-head">
+  <h1>Project files</h1>
+  <p class="lead">CAD, schematics, firmware and the project budget.</p>
+  <div class="actions"><a class="button" href="downloads/project-files.zip">Download all project files (ZIP)</a></div>
+</div>
+<section class="file-groups">
+  <h2>Individual files</h2>
+<details class="reference-fold"><summary>Overview and software</summary><ul class="file-list">
+<li><a href="downloads/function-description.pdf">One-page game description (PDF)</a></li>
+<li><a href="assets/game-state-machine.svg">State diagram (SVG)</a></li>
+<li><a href="assets/game-state-machine-mobile.svg">State diagram, vertical layout (SVG)</a></li>
+<li><a href="downloads/firmware-and-simulator.zip">PIC32 firmware and simulator (ZIP)</a></li>
+<li><a href="downloads/firmware-dbec30d.zip">PIC32 source and headers (ZIP)</a></li>
+</ul></details>
+<details class="reference-fold"><summary>Mechanical drawings and CAD</summary><ul class="file-list">
+<li><a href="downloads/team-assembly-drawing.pdf">Housing assembly drawing · Alison Peckham (PDF)</a></li>
+<li><a href="downloads/mechanical-drawings.pdf">Dimensioned drawings from CAD · millimetres (PDF)</a></li>
+<li><a href="downloads/mechanical-cad.zip">STEP, STL and DXF files (ZIP)</a></li>
+<li><a href="assets/enclosure-fusion.png">Fusion 360 housing model image (PNG)</a></li>
+<li><a href="downloads/cad-dimensions.json">CAD measurements and units (JSON)</a></li>
+<li><a href="downloads/cad-material-quantities.json">Panel areas and print volumes (JSON)</a></li>
+</ul></details>
+<details class="reference-fold"><summary>Electrical schematics and KiCad</summary><ul class="file-list">
+<li><a href="downloads/electrical-schematics.pdf">Wiring corrections and both schematics (PDF)</a></li>
+<li><a href="downloads/kicad-source-nov16.zip">KiCad project and symbol libraries (ZIP)</a></li>
+<li><a href="downloads/current-firmware-wiring-correction-appendix.pdf">Wiring corrections only (PDF)</a></li>
+<li><a href="downloads/team-schematic-nov16.pdf">November 16 team schematics (PDF)</a></li>
+<li><a href="downloads/actuator-schematic-nov16.pdf">Actuator and encoder sheet (PDF)</a></li>
+<li><a href="downloads/design-history.zip">Earlier schematics, pinouts and wiring guides (ZIP)</a></li>
+</ul></details>
+<details class="reference-fold"><summary>Budget and materials</summary><ul class="file-list">
+<li><a href="downloads/project-bom.xlsx">Budget workbook (XLSX)</a></li>
+<li><a href="downloads/bill-of-materials.csv">Parts, prices and sources (CSV)</a></li>
+<li><a href="downloads/mechanical-parts.csv">Fabricated parts inventory (CSV)</a></li>
+<li><a href="downloads/bom-revisions.csv">Changes since the checkpoint (CSV)</a></li>
+<li><a href="downloads/team-bom-nov8.csv">November 8 team BOM (CSV)</a></li>
+</ul></details>
+</section>
+<section class="section prose"><details class="reference-fold"><summary>Sources and revisions</summary>
+  <p>The firmware comes from team commit <code>dbec30d</code>. The source includes 49 device files and three simulator files. The electrical drawings use the November 16 KiCad project, revision DRAFT 6. CAD measurements come from the team’s shared files.</p>
+  <p>The ME218A Fall 2026 Project Specification, revision 2, calls for a hosted report, a one-page function description, schematics, dimensioned drawings, pseudocode, source and header listings, a bill of materials, and Gems of Wisdom.</p>
+  <p><a href="bom.html">Budget details and price sources</a></p>
+</details></section>
+</main>
+<footer class="footer-inner"><a href="index.html#report">Report contents</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">GitHub repository</a></footer>
 <script src="assets/site.js" defer></script></body></html>
