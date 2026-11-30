@@ -12,7 +12,7 @@
 <main id="main">
 <div class="page-head">
   <h1>Hardware</h1>
-  <div class="actions"><a href="#signals">PIC32 pin map</a><a href="#mechanics">Mechanical design</a></div>
+  <div class="actions"><a href="#signals">PIC32 pin map</a><a href="#mechanics">Mechanical design</a><a href="#photos">Build photos</a></div>
 </div>
 <section class="section" id="circuits">
   <h2>Electrical schematics</h2>
@@ -149,9 +149,13 @@
 <section class="section" id="mechanics">
   <h2>Mechanical design</h2>
   <p>We modeled the housing in Fusion 360 and laser-cut it from Duron and acrylic. The housing comes apart to expose the circuit. A printed mount and hub support the motorized plate. A second motor turns a wheel that drops treats through a chute.</p>
-  <figure><a href="assets/enclosure-fusion.png"><img src="assets/enclosure-fusion.png" width="1011" height="557" loading="lazy" alt="Bare housing in Fusion 360, with a circular plate opening on the left and openings for the controls and dispenser on the right."></a><figcaption>Bare housing with openings for the plate, controls and dispenser.</figcaption></figure>
+  <div id="photos" class="build-photos" role="group" aria-label="Photos of the finished game">
+    <figure><a href="assets/game-side.jpg"><img src="assets/game-side.jpg" width="720" height="1280" loading="lazy" alt="Side view of the assembled cabinet with a white treat chute mounted on top above the controls."></a><figcaption>The cabinet and treat chute.</figcaption></figure>
+    <figure><a href="assets/game-front.jpg"><img src="assets/game-front.jpg" width="1280" height="720" loading="lazy" alt="Front view showing the clear turntable, red targets, white knob, three difficulty buttons, and displays labeled TIMER and COOK LEVEL."></a><figcaption>The player controls and illuminated targets.</figcaption></figure>
+  </div>
   <p><a href="downloads/team-assembly-drawing.pdf">Housing assembly drawing (PDF)</a> · <a href="downloads/mechanical-cad.zip">CAD files (ZIP)</a></p>
-  <details class="reference-fold"><summary>Dimensions and fabrication drawings</summary>
+  <details class="reference-fold"><summary>CAD views, dimensions and fabrication drawings</summary>
+    <figure><a href="assets/enclosure-fusion.png"><img src="assets/enclosure-fusion.png" width="1011" height="557" loading="lazy" alt="Bare housing in Fusion 360, with a circular plate opening on the left and openings for the controls and dispenser on the right."></a><figcaption>Bare housing in Fusion 360. <a href="assets/assembly-hero.webp">View the assembled CAD model</a>.</figcaption></figure>
     <p>The <a href="downloads/mechanical-drawings.pdf">CAD-derived drawings (PDF)</a> use millimetres. The team’s separate housing drawing specifies a 1:8 scale and leaves the dimension units unspecified. The build notes specify ½-inch Duron. The acrylic thickness is unconfirmed. The shared STEP model uses 3.8 mm panels, so measure the stock before cutting replacement tabs.</p>
     <figure class=""><a href="assets/assembly-dimensions.svg"><img src="assets/assembly-dimensions.svg" alt="Orthographic assembly views with overall CAD dimensions" loading="lazy"></a><figcaption>Assembly envelope and relative scale from the STEP model.</figcaption></figure>
     <figure class=""><a href="assets/panel-dimensions.svg"><img src="assets/panel-dimensions.svg" alt="Laser-cut panel outlines and dimensions in millimetres" loading="lazy"></a><figcaption>Laser-cut panel dimensions from the DXF files.</figcaption></figure>
