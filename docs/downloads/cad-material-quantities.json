@@ -1,0 +1,261 @@
+{
+  "assembly_sha256": "f078cd622d67bfc8b0034f79322a29bb40a16c71da4a6e8e681e4e2065306ae7",
+  "panel_takeoff": {
+    "design_instances": 12,
+    "part_designs": 12,
+    "thickness_mm": 3.8,
+    "summed_net_solid_volume_mm3": 4410151.017912898,
+    "summed_net_panel_area_mm2": 1160566.0573454995,
+    "summed_net_panel_area_m2": 1.1605660573454994
+  },
+  "printed_takeoff": {
+    "design_instances": 26,
+    "part_designs": 17,
+    "summed_cad_solid_volume_mm3": 659507.5531362405,
+    "summed_cad_solid_volume_cm3": 659.5075531362404
+  },
+  "excluded_unmatched_designs": [
+    "food_burger",
+    "test_coupon"
+  ],
+  "method": "OpenCASCADE STEP import; explicit mm checked; BRep validity and presence of solids checked. BRepGProp.VolumeProperties on closed geometry with relative integration target 1e-9 and shared topology skipped. Net panel area = aggregate solid volume / 3.8 mm. Optional STL signed-tetrahedron volume only if edge-closed and consistently oriented.",
+  "limitations": [
+    "Panel net area excludes holes but is not purchased sheet area; nesting, offcuts, kerf, test coupons and spare parts are not included.",
+    "Printed CAD solid volume is not slicer material usage. Infill, wall settings, supports, brim/raft, failed prints and spares are not included.",
+    "No material identity, density, mass, fabrication rate, price or final build quantity is inferred."
+  ],
+  "exact_geometry_sources": [
+    {
+      "source": "step_parts\\laser_control_panel.step",
+      "sha256": "659635585e0f7065571c1869eb005f0b629a9fcb1c4d598443e24403442e03f3",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 88989.88483630939,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 3.4190896046639006e-16
+    },
+    {
+      "source": "step_parts\\laser_kick.step",
+      "sha256": "8aaa56d1349c11dd3a0a691b7dd8890d7c00f4e6891226233925ccfd5f84a53c",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 181501.3168749814,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 1.2722218725854153e-15
+    },
+    {
+      "source": "step_parts\\laser_top.step",
+      "sha256": "b163ac06832c1016406db6cdc37d03f9776d007ba9b0eafc446f410f213ba177",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 628558.0000000002,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 3.843595808461138e-16
+    },
+    {
+      "source": "step_parts\\laser_deck.step",
+      "sha256": "96e2624761884ca2f96cfdc0c2989c4a08c95f8dd7aa58f30342564e6ec1bc7c",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 751961.3119658054,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 1.2546566790783103e-15
+    },
+    {
+      "source": "step_parts\\laser_rib_3.step",
+      "sha256": "7e34fad18f247570bc8dc362c6038df8b6e3c91ea52f52ab209b7a677acf7449",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 81466.223999999,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 2.2104860408289353e-16
+    },
+    {
+      "source": "step_parts\\laser_divider.step",
+      "sha256": "3e9957043032fafc7a9fdb2db78aea1f8b3d60c287ad3b926675dde47480141c",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 296149.19999999466,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 4.3129633167865676e-16
+    },
+    {
+      "source": "step_parts\\laser_bottom.step",
+      "sha256": "2389e4dba6823fb98c2e2cda5a5a575cf03dd68fa32e8e8e57275714ca3f7179",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 758547.4880000006,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 3.5894376453346237e-16
+    },
+    {
+      "source": "step_parts\\laser_side_left.step",
+      "sha256": "fd070f1e1f5a648f39b5dd5f527a5d14de70b1951136961483d0645d02ba23d9",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 449962.4079999947,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 4.3485773729742145e-16
+    },
+    {
+      "source": "step_parts\\laser_side_right.step",
+      "sha256": "a75d82b439a9bc9107c77a1231f53f5e375fd3027bb219ad6267a4b90c7d0ad7",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 449962.40799999307,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 4.348577372974214e-16
+    },
+    {
+      "source": "step_parts\\laser_back.step",
+      "sha256": "597a21ed62e615fc42c653861c620db6c375db4ffee6d46119add31472bf9054",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 560120.3282358214,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 2.934767872169409e-15
+    },
+    {
+      "source": "step_parts\\laser_rib_1.step",
+      "sha256": "ec48b27fb38782b41ae0d84f57514f72f751ea3e175f5d46ed0c4ef6ec05ecb1",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 81466.223999999,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 2.136970633864866e-16
+    },
+    {
+      "source": "step_parts\\laser_rib_2.step",
+      "sha256": "6214323d6aea6ac9c74f8b61fbe81d0d5e4ff724de399ca6f8be1d52b2872337",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 81466.2239999991,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 3.3792457312624654e-16
+    },
+    {
+      "source": "step_parts\\print_disp_chute.step",
+      "sha256": "daba28ce42e608c1dcc2b0281f9426492d75a5ab22bbd7a95807f5a954216cc4",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 28861.357188647216,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 4.2000452271720086e-16
+    },
+    {
+      "source": "step_parts\\print_back_cleat.step",
+      "sha256": "b5b3ae584609b0c62194ca5f3549c67c1bde23aa6e66599d037404d01cafb460",
+      "design_quantity": 8,
+      "volume_per_part_mm3": 2230.109740787568,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 2.2940161212273023e-16
+    },
+    {
+      "source": "step_parts\\print_disp_base.step",
+      "sha256": "3caa0e66b807fcb604e52816886478b3d85f49b24816873047453d7a24511a3b",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 112812.45798233555,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 1.5263629640515049e-15
+    },
+    {
+      "source": "step_parts\\print_button_cap.step",
+      "sha256": "a991701b4e030f9ef9753f29856b3ff6f52523dd673adec40e90954cfb995bd3",
+      "design_quantity": 3,
+      "volume_per_part_mm3": 1052.9833176669595,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 2.81961403079406e-16
+    },
+    {
+      "source": "step_parts\\print_disp_cover.step",
+      "sha256": "0fe4e666a0fb8ed0796b66e4881eb85c2c18bb8e6369a23b3b9597a8646ba1bb",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 66561.57349636783,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 2.6220981916147968e-15
+    },
+    {
+      "source": "step_parts\\print_button_holder.step",
+      "sha256": "39f11b7c4d5dd6306a40f92e009c059a917be0b8fb65dd1a61df145eec6f35b6",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 15143.807999999995,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 2.9871471514578205e-16
+    },
+    {
+      "source": "step_parts\\print_plate_hub.step",
+      "sha256": "1f888bb01799171ef1c72d161996a99d95ec75c25801c09d7cc4ea9538251323",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 14097.895775688768,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 1.5657305890460523e-13
+    },
+    {
+      "source": "step_parts\\print_disp_tube.step",
+      "sha256": "3c8405cd7f485e1a6b865b0f5c414b6d08650df936318a41b4c9295897c0b588",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 55243.04739332061,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 6.518100266954166e-16
+    },
+    {
+      "source": "step_parts\\print_start_pad.step",
+      "sha256": "6cd8fd81102fd75a75a523b0de68422e4a5cc228beda2d371ad6e5e9bd237db5",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 24118.635120139545,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 6.423842196880946e-16
+    },
+    {
+      "source": "step_parts\\print_hall_holder.step",
+      "sha256": "44535d0aa8e5f4d282810463d360fffea414e26c7b569418f87869bde364308d",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 5860.204072093689,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 1.685821956548568e-16
+    },
+    {
+      "source": "step_parts\\print_treat_tray.step",
+      "sha256": "f08a7e7267b1b108be2df56e84953fe4707116e8b86d1996eda56bc8eeb95465",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 17422.848,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 2.5376526277146404e-16
+    },
+    {
+      "source": "step_parts\\print_refill_lid.step",
+      "sha256": "071bc9d35549d29b7459a12c470e68c3f1e208598fedf96c3be8cee0d06eb627",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 17833.126506602526,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 3.700743415417183e-16
+    },
+    {
+      "source": "step_parts\\print_plate_motor_mount.step",
+      "sha256": "f42597e0540fd199a05908355e14b384395fc9afed2bb044500138c9b9b9cbea",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 24504.232770673323,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 1.0271687552592614e-15
+    },
+    {
+      "source": "step_parts\\print_matrix_bracket.step",
+      "sha256": "0c4181f3b9bac420d0e0b4962437d0e791ca1ea23a937ea3d9b874ef064d8120",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 56516.74799999999,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 2.8509999761821725e-16
+    },
+    {
+      "source": "step_parts\\print_disp_wheel.step",
+      "sha256": "c279df005893518ebee86f9131dd5394cd84e10a37f6b229118c52c5f9c35414",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 185515.42500627995,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 3.0515756301105253e-14
+    },
+    {
+      "source": "step_parts\\print_pot_knob.step",
+      "sha256": "6a51d66648f66294533e9a9ee56d4e660b9ddcaa9715c98fd613837e24a0361d",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 12614.292444789953,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 5.026061718855925e-16
+    },
+    {
+      "source": "step_parts\\print_pot_holder.step",
+      "sha256": "a43a1bbbd3354a35360ce90679e87d016ad2339aa9e5d6705f617fb844a97938",
+      "design_quantity": 1,
+      "volume_per_part_mm3": 1402.0735,
+      "solid_count": 1,
+      "estimated_integration_relative_error": 3.994720791753064e-16
+    }
+  ]
+}

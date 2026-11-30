@@ -1,5 +1,7 @@
 # Karl's Kitchen: Team 3 (ME 218a, Fall 2026)
 
+[Read the project report](https://christopherluey.github.io/me218a/) for the wiring diagrams, mechanical drawings, firmware and bill of materials.
+
 Our CHEF is a microwave game, a bit like whack-a-mole. The player picks up the food, chooses a cook time, then
 turns a knob to spin the plate toward whichever LED lights up. Reach it before it turns off and the food cooks a
 little more. Fill the cooking meter before time runs out and the microwave dings and drops a TREAT.

@@ -1,0 +1,10 @@
+﻿item,checkpoint,nov16_source,resolution
+100 nF capacitors,"Qty 3 written; six refs C1,C2,C4,C5,C7,C10","Six refs C2,C4,C5,C7,C10,C12",Use six in schematic inventory; C1 no longer present and C12 pot filter added. Assembled quantity not verified.
+100 uF capacitors,"C8,C9 qty2 at $0.15 each","C8,C9 absent",Do not carry $0.30 into current BOM or silently replace with onboard L298N capacitors.
+Actuators,"M1,M2: two servos",M1 dispenser DC motor; M2 DFRobot plate DC motor; U7 L298N module,Replace old servo line with two DC motor records and driver module. Costs unrecorded.
+Encoder,Not included,"J12 FIT0186 interface; R21,R22 4.7k; R23,R25 10k1%; R24,R26 15k1%; J10,J11 selectors",Count encoder within plate motor assembly; list resistors and selector hardware; do not count interface as separate encoder purchase.
+Motor enables,Not included,"R17,R18 10k; PIC22 ENA and PIC26 ENB",Include two additional 10k resistors in grouped resistor row.
+Shift registers,"U5,U6 generic 74xxx595",U5 74HCT595N; U6 SN74HC595N,Preserve exact source models and flag supply/chain discrepancy rather than silently substituting.
+Hall sensors,Five generic Hall sensors at $1.80 each,J4-J8 connector symbols; firmware four plate channels plus one food-start channel,List four plate devices and one 49E-family pickup sensor; interface rows are not duplicate sensor purchases. Historical price only.
+Buttons,"Three time buttons plus reset, labels30/45/60",Same old labels; committed firmware45/60/75,Four physical switch records remain. Label three as mode buttons; document obsolete drawing labels.
+Mechanical materials and supplies,Absent,"CAD has13 laserprofiles,17 mechanismprintSTLs,1foodSTL","Design inventory is separate. Material, actual copies, mass, fasteners, wiring, supply ownership and costs remain unrecorded."
