@@ -84,32 +84,32 @@
 </thead>
 <tbody>
 <tr>
-  <td><code>GameService.c</code></td>
+  <td><a href="code/ProjectSource--GameService.c.html"><code>GameService.c</code></a></td>
   <td>State machine, score, fixed target slots, game/result/inactivity time</td>
   <td>Receives food/button/activity events; posts display and actuator commands</td>
 </tr>
 <tr>
-  <td><code>AnalogInputs.c</code></td>
+  <td><a href="code/ProjectSource--AnalogInputs.c.html"><code>AnalogInputs.c</code></a></td>
   <td>Shared ADC acquisition for four plate Hall sensors, pickup Hall sensor, pot</td>
   <td>Polls one channel every 5 ms; each of six channels is sampled about every 30 ms</td>
 </tr>
 <tr>
-  <td><code>EventCheckers.c</code></td>
+  <td><a href="code/ProjectSource--EventCheckers.c.html"><code>EventCheckers.c</code></a></td>
   <td>Debounced buttons, pickup transitions, console keys</td>
   <td>Button debounce is 20 ms; posts only newly pressed edges</td>
 </tr>
 <tr>
-  <td><code>ActuatorService.c</code></td>
+  <td><a href="code/ProjectSource--ActuatorService.c.html"><code>ActuatorService.c</code></a></td>
   <td>Encoder-based plate position control, dispenser, buzzer timing</td>
   <td>Plate loop every 20 ms; Timer2 PWM/ISR at 1 kHz; encoder A interrupt samples B</td>
 </tr>
 <tr>
-  <td><code>DisplayChainService.c</code></td>
+  <td><a href="code/ProjectSource--DisplayChainService.c.html"><code>DisplayChainService.c</code></a></td>
   <td>Two chained 74HC595 output images</td>
   <td>Updates target/button/pickup LEDs, buzzer, and plate direction; acknowledges tagged direction requests after latching</td>
 </tr>
 <tr>
-  <td><code>LEDMatrixService.c</code></td>
+  <td><a href="code/ProjectSource--LEDMatrixService.c.html"><code>LEDMatrixService.c</code></a></td>
   <td>Timer/messages and cooking bar</td>
   <td>Stores latest request; refreshes matrix in steps through <code>DM_Display</code> and SPI</td>
 </tr>

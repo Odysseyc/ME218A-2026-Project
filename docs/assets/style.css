@@ -58,6 +58,14 @@ main { padding-block: clamp(2rem, 4.5vw, 3.6rem) clamp(3rem, 7vw, 5.5rem); }
 .build-photos { display: grid; grid-template-columns: 81fr 256fr; gap: 1rem; margin-block: 1.35rem; }
 .build-photos figure { margin: 0; }
 .build-photos img { width: 100%; }
+#components { margin-top: 2.5rem; }
+.mechanism {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center; gap: 1rem clamp(1.5rem, 4vw, 3.25rem);
+  padding: 1.4rem 0; border-top: 1px solid var(--line);
+}
+.mechanism h3, .mechanism figure { margin-top: 0; }
+.mechanism figure, .mechanism p:last-child { margin-bottom: 0; }
 .contents { grid-area: links; display: grid; }
 .contents a {
   display: block; padding: .55rem 0; border-bottom: 1px solid var(--line);
@@ -116,7 +124,7 @@ td summary { padding: .2rem 0; font-weight: 400; font-size: .9rem; }
   .build-photos { grid-template-columns: 1fr; }
   .build-photos img { width: auto; max-height: 22rem; }
   .build-photos figcaption { text-align: center; }
-  .schematics, .code-index { grid-template-columns: minmax(0, 1fr); }
+  .schematics, .code-index, .mechanism { grid-template-columns: minmax(0, 1fr); }
   .section-heading { align-items: baseline; }
   .footer-inner { align-items: flex-start; }
 }
