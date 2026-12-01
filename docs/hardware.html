@@ -136,7 +136,7 @@
 </tr>
 </tbody>
 </table>
-    <p><strong>U5.</strong> QA drives the buzzer, QB–QE the four plate LEDs (north, east, south, west), and QF–QH the button LEDs (hard, medium, easy). Pin 9 feeds U6 pin 14 through the voltage divider shown on sheet 1.</p>
+    <p><strong>U5.</strong> QA drives the buzzer, QB–QE the four plate LEDs (north, east, south, west), and QF–QH the button LEDs (hard, medium, easy). Pins 16 (VCC) and 10 (clear) share the 3.3 V rail with bypass capacitor C7. The fitted 74HCT595N is specified for 4.5–5.5 V. Rev 7 showed R27 and R28 between U5 pin 9 and U6 pin 14. Whether those resistors are fitted is unconfirmed.</p>
     <p><strong>U6.</strong> QA–QE drive the pickup LEDs. QF and QG (pins 5 and 6) drive L298N IN3 and IN4. QH is unused.</p>
     <p><strong>Dispenser.</strong> For one-way rotation, connect IN1 to 3.3 V and IN2 to ground. Remove both H-bridge enable jumpers for PIC control.</p>
     <p><strong>Serial.</strong> Use 115200 baud, 8 data bits, no parity and 1 stop bit. RX is RB6 and TX is RB7. The alternate <code>USE_RB2_3</code> mapping is disabled.</p>
