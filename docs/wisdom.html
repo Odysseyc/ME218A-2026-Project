@@ -14,22 +14,22 @@
   <h1>Gems of Wisdom</h1>
   <h2 id="mechanical-lessons">Mechanical</h2>
   <ol>
-    <li><strong>Give mechanical work an owner on day one.</strong> We split up electrical and firmware early. Next time we’d leave that first meeting knowing who owns the plate, who owns the dispenser and who owns the housing.</li>
-    <li><strong>Prototype with real gum.</strong> A rough pocket and chute are enough to check whether one piece loads, clears the outlet and slides out before you build the housing.</li>
-    <li><strong>Make the housing easy to take apart.</strong> Use a screw-on access panel. Try taking the dispenser out with the plate still in place, and leave room to reach the connectors with a meter probe.</li>
-    <li><strong>Leave a reassembly guide inside the housing.</strong> Take a photo before unplugging anything. Mark which cables and screws go with each panel, then have a teammate put it back together using the photo.</li>
-    <li><strong>Agree on units at the first meeting.</strong> Put one check dimension beside each STL. Our burger should be 53 mm wide and its pickup pad 84 mm wide.</li>
+    <li><strong>Give each mechanism an owner early.</strong> At the first meeting, decide who will build the first prototype and who needs to agree on how it fits with the rest of the project.</li>
+    <li><strong>Prototype the hardest motion first.</strong> A rough mockup under the expected load can reveal slipping, binding, or too little clearance while the design is still easy to change.</li>
+    <li><strong>Make the housing easy to take apart.</strong> During a test fit, ask a teammate to remove the part most likely to need repair. Watch which screws, cables, or panels get in the way.</li>
+    <li><strong>Document how it goes back together.</strong> Photograph the assembly before taking it apart. Label the connectors and fasteners in the photo, then let someone else try reassembly from that guide.</li>
+    <li><strong>Agree on units before sharing CAD.</strong> Include one known dimension with each export so the next person can check the scale before cutting or printing.</li>
   </ol>
   <h2 id="electrical-lessons">Electrical</h2>
   <ol start="6">
-    <li><strong>Build a holder for the electronics.</strong> Mount the motor-driver and sensor boards on a removable tray with standoffs. Face the labeled connectors toward the access panel so you can unplug either board and lift it out.</li>
-    <li><strong>Debug from a shared wiring map.</strong> Record both ends of each wire and update the map when a pin moves. For a stuck dispenser, follow “PIC pin 22 → driver ENA,” then measure across OUT1 and OUT2.</li>
+    <li><strong>Build a removable holder for the electronics.</strong> Put circuits you’ll test separately on separate boards. Mount them so the connectors stay within reach and each board can come out on its own.</li>
+    <li><strong>Keep a wiring map everyone can use.</strong> Record the pin at each end of every connection and update the map when a wire moves. When something fails, use it to trace one signal from end to end.</li>
   </ol>
   <h2 id="firmware-lessons">Firmware and testing</h2>
   <ol start="8">
-    <li><strong>Run firmware on the PIC early.</strong> Start with one button and a serial log. Once one press produces one event, use it to test the game logic while the mechanics are still being built.</li>
-    <li><strong>Save the readings behind the sensor thresholds.</strong> With the pickup sensor mounted, log one reading with the burger on the pad and one with it off. Keep both in the test notes alongside the pickup and return thresholds.</li>
-    <li><strong>Play two games back to back.</strong> Win, return the burger and watch a piece of gum leave the chute. Do it again without resetting the PIC to check that the next player gets a treat too.</li>
+    <li><strong>Run a small firmware test on real hardware early.</strong> Connect one input and log what happens when you use it. That gives the team a working test while the rest of the system is being built.</li>
+    <li><strong>Keep the measurements behind each sensor setting.</strong> Measure the installed sensor when it should trigger and when it should stay idle. Save both readings and the threshold you chose.</li>
+    <li><strong>Run two full cycles without a reset.</strong> At the end of the first run, hand the controls to someone else. A second run can reveal a mechanism that never returned home or a software flag that never cleared.</li>
   </ol>
 </div>
 </main>
