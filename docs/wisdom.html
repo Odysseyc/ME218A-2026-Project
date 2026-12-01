@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gems of Wisdom · Karl’s Kitchen</title><meta name="description" content="Team 3&#x27;s ME218A project report: a microwave-inspired game with a motorized plate, magnetic sensing, and a treat dispenser.">
+<title>Gems of Wisdom · Karl’s Kitchen</title><meta name="description" content="Ten lessons from building Karl’s Kitchen for future ME218A teams.">
 <meta name="theme-color" content="#ffffff"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
@@ -10,34 +10,28 @@
   </div>
 </header>
 <main id="main">
-<div class="page-head"><h1>Gems of Wisdom</h1></div>
-<section class="section" aria-labelledby="mechanical-lessons">
+<div class="prose">
+  <h1>Gems of Wisdom</h1>
   <h2 id="mechanical-lessons">Mechanical</h2>
-  <ul>
-    <li>Make the housing easy to take apart. Removable panels let us reach the circuit when a connection needed debugging.</li>
-    <li>Prototype the plate stand and dispenser early, while the mounts and chute are easy to change.</li>
-    <li>Agree on inches or millimetres at the first meeting. Label the units wherever printed parts meet laser-cut panels.</li>
-  </ul>
-</section>
-<section class="section" aria-labelledby="electrical-lessons">
+  <ol>
+    <li><strong>Give mechanical work an owner on day one.</strong> We split up electrical and firmware early. Next time we’d leave that first meeting knowing who owns the plate, who owns the dispenser and who owns the housing.</li>
+    <li><strong>Prototype with real gum.</strong> A rough pocket and chute are enough to check whether one piece loads, clears the outlet and slides out before you build the housing.</li>
+    <li><strong>Make the circuit easy to reach.</strong> Our removable panels gave us access to the wiring. Before closing the housing, check that a meter probe can still reach the connectors.</li>
+    <li><strong>Agree on units at the first meeting.</strong> Put one check dimension beside each STL. Our burger should be 53 mm wide and its pickup pad 84 mm wide.</li>
+  </ol>
   <h2 id="electrical-lessons">Electrical</h2>
-  <ul>
-    <li>Start with chip orientation and physical pin numbers. Trace one signal at a time against the schematic.</li>
-    <li>Reserve the analog pins for sensing and the PWM pins for motor speed. We moved motor direction to spare outputs on the second shift register.</li>
-    <li>Measure the food magnet at rest. Separate thresholds and three stable samples kept small movements from triggering repeated pickups.</li>
-    <li>Tune the motors with the mechanisms attached. The plate needed more duty to start than to keep turning. Check that each dispenser run releases a treat.</li>
-  </ul>
-</section>
-<section class="section">
-  <h2>Firmware</h2>
-  <ul>
-    <li>Give one module control of the ADC. The five Hall sensors and the knob share its samples.</li>
-    <li>Match the knob and plate positions at game start. The encoder can then guide the plate to the selected angle without a startup jump.</li>
-    <li>Wait for the shift register to latch the requested direction before driving the motor. A tagged acknowledgment identifies the right command.</li>
-    <li>Schedule each target from the start of its slot. An early hit leaves a dark interval. Skip missed slots so targets stay evenly spaced.</li>
-    <li>Record the tested firmware and schematic revisions together so the next builder can find the matching pin map.</li>
-  </ul>
-</section>
+  <ol start="5">
+    <li><strong>Split the circuit across multiple boards.</strong> Give the motor driver and the sensors separate boards with labeled connectors so either can come out for testing.</li>
+    <li><strong>Keep one shared wiring map.</strong> Write down both ends of each signal, such as “PIC pin 22 → motor driver ENA.” Update the map whenever a wire moves.</li>
+    <li><strong>Trace one signal at a time.</strong> If the dispenser stays still, measure the command at the PIC, then at the driver input, then the voltage across the two motor terminals.</li>
+  </ol>
+  <h2 id="firmware-lessons">Firmware and testing</h2>
+  <ol start="8">
+    <li><strong>Run firmware on the PIC early.</strong> Start with one button and a serial log. Once one press produces one event, use it to test the game logic while the mechanics are still being built.</li>
+    <li><strong>Calibrate the pickup sensor in place.</strong> Log a reading with the burger resting on the pad, then another with the pad empty. Use those readings to set the pickup and return thresholds.</li>
+    <li><strong>Play two games back to back.</strong> Win, return the burger and watch a piece of gum leave the chute. Do it again without resetting the PIC to check that the next player gets a treat too.</li>
+  </ol>
+</div>
 </main>
 <footer class="footer-inner"><a href="index.html#report">Report contents</a><a href="https://github.com/Odysseyc/ME218A-2026-Project">GitHub repository</a></footer>
 <script src="assets/site.js" defer></script></body></html>
