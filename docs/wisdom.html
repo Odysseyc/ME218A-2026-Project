@@ -16,19 +16,19 @@
   <ol>
     <li><strong>Give mechanical work an owner on day one.</strong> We split up electrical and firmware early. Next time we’d leave that first meeting knowing who owns the plate, who owns the dispenser and who owns the housing.</li>
     <li><strong>Prototype with real gum.</strong> A rough pocket and chute are enough to check whether one piece loads, clears the outlet and slides out before you build the housing.</li>
-    <li><strong>Make the circuit easy to reach.</strong> Our removable panels gave us access to the wiring. Before closing the housing, check that a meter probe can still reach the connectors.</li>
+    <li><strong>Make the housing easy to take apart.</strong> Use a screw-on access panel. Try taking the dispenser out with the plate still in place, and leave room to reach the connectors with a meter probe.</li>
+    <li><strong>Leave a reassembly guide inside the housing.</strong> Take a photo before unplugging anything. Mark which cables and screws go with each panel, then have a teammate put it back together using the photo.</li>
     <li><strong>Agree on units at the first meeting.</strong> Put one check dimension beside each STL. Our burger should be 53 mm wide and its pickup pad 84 mm wide.</li>
   </ol>
   <h2 id="electrical-lessons">Electrical</h2>
-  <ol start="5">
-    <li><strong>Split the circuit across multiple boards.</strong> Give the motor driver and the sensors separate boards with labeled connectors so either can come out for testing.</li>
-    <li><strong>Keep one shared wiring map.</strong> Write down both ends of each signal, such as “PIC pin 22 → motor driver ENA.” Update the map whenever a wire moves.</li>
-    <li><strong>Trace one signal at a time.</strong> If the dispenser stays still, measure the command at the PIC, then at the driver input, then the voltage across the two motor terminals.</li>
+  <ol start="6">
+    <li><strong>Build a holder for the electronics.</strong> Mount the motor-driver and sensor boards on a removable tray with standoffs. Face the labeled connectors toward the access panel so you can unplug either board and lift it out.</li>
+    <li><strong>Debug from a shared wiring map.</strong> Record both ends of each wire and update the map when a pin moves. For a stuck dispenser, follow “PIC pin 22 → driver ENA,” then measure across OUT1 and OUT2.</li>
   </ol>
   <h2 id="firmware-lessons">Firmware and testing</h2>
   <ol start="8">
     <li><strong>Run firmware on the PIC early.</strong> Start with one button and a serial log. Once one press produces one event, use it to test the game logic while the mechanics are still being built.</li>
-    <li><strong>Calibrate the pickup sensor in place.</strong> Log a reading with the burger resting on the pad, then another with the pad empty. Use those readings to set the pickup and return thresholds.</li>
+    <li><strong>Save the readings behind the sensor thresholds.</strong> With the pickup sensor mounted, log one reading with the burger on the pad and one with it off. Keep both in the test notes alongside the pickup and return thresholds.</li>
     <li><strong>Play two games back to back.</strong> Win, return the burger and watch a piece of gum leave the chute. Do it again without resetting the PIC to check that the next player gets a treat too.</li>
   </ol>
 </div>
