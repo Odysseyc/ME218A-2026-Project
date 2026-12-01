@@ -16,12 +16,8 @@
 </div>
 <section class="section" id="circuits">
   <h2>Electrical schematics</h2>
-  <p>The sheets below show the November 16 design. Use the <a href="downloads/electrical-schematics.pdf">corrected schematic (PDF)</a> for the shift-register chain and button assignments.</p>
-  <div class="schematics"><figure><a href="assets/schematic-page-1.png"><img src="assets/schematic-page-1.png" alt="Core electronics schematic, sheet one" loading="lazy"></a><figcaption>PIC32, sensors, displays and power.</figcaption></figure><figure><a href="assets/schematic-page-2.png"><img src="assets/schematic-page-2.png" alt="Actuator schematic, sheet two" loading="lazy"></a><figcaption>Motor driver, encoder and potentiometer.</figcaption></figure></div>
-  <details class="reference-fold"><summary>Wiring revisions and KiCad files</summary>
-    <p>The drawing shows PIC → U6 → U5. The firmware expects PIC → U5 → U6. It assigns hard, medium and easy to 45, 60 and 75 seconds, respectively. The drawing still labels the buttons 30, 45 and 60. Verify the fitted 595 variants, supply voltages and wiring against the firmware.</p>
-    <p><a href="downloads/current-firmware-wiring-correction-appendix.pdf">Wiring corrections (PDF)</a> · <a href="downloads/kicad-source-nov16.zip">Editable KiCad files (ZIP)</a></p>
-  </details>
+  <p><a href="downloads/electrical-schematics.pdf">Electrical schematic (PDF)</a> · <a href="downloads/kicad-source.zip">Editable KiCad project (ZIP)</a></p>
+  <div class="schematics"><figure><a href="downloads/electrical-schematics.pdf#page=1"><img src="assets/schematic-page-1.png" width="2800" height="1980" alt="Sheet 1. PIC32, time buttons, potentiometer, sensors, LEDs and shift registers." loading="lazy"></a><figcaption>Sheet 1 · Controls and displays</figcaption></figure><figure><a href="downloads/electrical-schematics.pdf#page=2"><img src="assets/schematic-page-2.png" width="2800" height="1980" alt="Sheet 2. L298N motor driver, plate encoder and programming selectors." loading="lazy"></a><figcaption>Sheet 2 · Motors and encoder</figcaption></figure></div>
   <details class="reference-fold"><summary>PIC32 pin map and serial wiring</summary>
     <p id="signals">Physical pin numbers for the 28-pin PIC32MX170F256B. The motor and logic supplies share ground.</p>
     <table>
@@ -101,7 +97,7 @@
 <tr>
   <td style="text-align:right;">17</td>
   <td>RB8</td>
-  <td>First 595 SER/data pin 14</td>
+  <td>U5 (74HCT595N) pin 14, serial data</td>
 </tr>
 <tr>
   <td style="text-align:right;">18</td>
@@ -140,7 +136,7 @@
 </tr>
 </tbody>
 </table>
-    <p><strong>U5.</strong> QA drives the buzzer, QB–QE the four plate LEDs (north, east, south, west), and QF–QH the button LEDs. Pin 9 (QH′) feeds U6 pin 14 (SER).</p>
+    <p><strong>U5.</strong> QA drives the buzzer, QB–QE the four plate LEDs (north, east, south, west), and QF–QH the button LEDs (hard, medium, easy). Pin 9 feeds U6 pin 14 through the voltage divider shown on sheet 1.</p>
     <p><strong>U6.</strong> QA–QE drive the pickup LEDs. QF and QG (pins 5 and 6) drive L298N IN3 and IN4. QH is unused.</p>
     <p><strong>Dispenser.</strong> For one-way rotation, connect IN1 to 3.3 V and IN2 to ground. Remove both H-bridge enable jumpers for PIC control.</p>
     <p><strong>Serial.</strong> Use 115200 baud, 8 data bits, no parity and 1 stop bit. RX is RB6 and TX is RB7. The alternate <code>USE_RB2_3</code> mapping is disabled.</p>
@@ -155,7 +151,7 @@
   </div>
   <h3>Front panel</h3>
   <p>A printed holder positions the three buttons behind the panel. Easy, medium and hard give the player 75, 60 and 45 seconds. A separate bracket holds the LED matrices. TIMER counts down. COOK LEVEL adds two columns per hit, filling all 32 columns on the 16th hit.</p>
-  <p><a href="downloads/team-assembly-drawing.pdf">Housing assembly drawing (PDF)</a> · <a href="code/ProjectSource--LEDMatrixService.c.html">Display code</a> · <a href="downloads/mechanical-cad.zip">CAD files (ZIP)</a></p>
+  <p><a href="#final-housing">Final housing drawing</a> · <a href="code/ProjectSource--LEDMatrixService.c.html">Display code</a> · <a href="downloads/mechanical-cad.zip">CAD files (ZIP)</a></p>
   <section id="components" aria-labelledby="component-heading">
     <h2 id="component-heading">Game mechanisms</h2>
     <article class="mechanism" id="food-and-pad">
@@ -211,9 +207,12 @@
     </ul>
   </div>
 </div>
-    <h3>Housing and earlier CAD</h3>
-    <figure><a href="assets/enclosure-fusion.png"><img src="assets/enclosure-fusion.png" width="1011" height="557" loading="lazy" alt="Bare housing in Fusion 360, with a circular plate opening on the left and openings for the controls and dispenser on the right."></a><figcaption>Bare housing in Fusion 360. <a href="assets/assembly-hero.webp">View the assembled CAD model</a>.</figcaption></figure>
-    <p>The <a href="downloads/mechanical-drawings.pdf">CAD-derived drawings (PDF)</a> use millimetres. The team’s separate housing drawing specifies a 1:8 scale and leaves the dimension units unspecified. The build notes specify ½-inch Duron. The housing’s acrylic thickness is unconfirmed. The shared STEP model uses 3.8 mm panels, so measure the stock before cutting replacement tabs.</p>
+    <h3 id="final-housing">Final housing drawing</h3>
+    <p>We built the housing from Alison Peckham’s November 30 drawing. The overall dimensions are 18.9 in wide, 15.91 in deep and 15.42 in high.</p>
+    <figure><a href="downloads/team-assembly-drawing.pdf"><img src="assets/final-housing-drawing.webp" width="1485" height="1148" loading="lazy" alt="Top, front and isometric views of the final microwave housing."></a><figcaption><a href="downloads/team-assembly-drawing.pdf">Final housing assembly (PDF)</a> · Dimensions in inches · Scale 1:8</figcaption></figure>
+    <h3>Earlier CAD models</h3>
+    <figure><a href="assets/enclosure-fusion.png"><img src="assets/enclosure-fusion.png" width="1011" height="557" loading="lazy" alt="Housing model in Fusion 360 with openings for the plate and controls."></a><figcaption>Fusion 360 housing model. <a href="assets/assembly-hero.webp">View the assembled CAD model</a>.</figcaption></figure>
+    <p><a href="downloads/mechanical-drawings.pdf">Earlier CAD-derived drawings (PDF, millimetres)</a></p>
     <figure class=""><a href="assets/assembly-dimensions.svg"><img src="assets/assembly-dimensions.svg" alt="Orthographic assembly views with overall CAD dimensions" loading="lazy"></a><figcaption>Assembly envelope and relative scale from the STEP model.</figcaption></figure>
     <figure class=""><a href="assets/panel-dimensions.svg"><img src="assets/panel-dimensions.svg" alt="Laser-cut panel outlines and dimensions in millimetres" loading="lazy"></a><figcaption>Laser-cut panel dimensions from the DXF files.</figcaption></figure>
     <figure class=""><a href="assets/actuator-mechanics.svg"><img src="assets/actuator-mechanics.svg" alt="Plate and dispenser mechanism components with dimensions" loading="lazy"></a><figcaption>Earlier CAD models of the <a href="assets/plate-components.webp">plate mount and hub</a> and the <a href="assets/dispenser-components.webp">dispenser wheel and chute</a>.</figcaption></figure>
