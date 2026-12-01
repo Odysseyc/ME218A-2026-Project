@@ -95,6 +95,9 @@ figure { margin: 1.3rem 0; }
 figure img { margin-inline: auto; }
 figcaption { margin-top: .45rem; }
 .schematics, .code-index { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem 2rem; }
+.drawing-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; }
+.drawing-index h3 { margin-top: .6rem; }
+.drawing-index ul { margin: 0 0 1rem; padding-left: 1.2rem; }
 .table-wrap { overflow-x: auto; max-width: 100%; margin: .9rem 0; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: .55rem .7rem; }
@@ -126,7 +129,7 @@ td summary { padding: .2rem 0; font-weight: 400; font-size: .9rem; }
   .build-photos { grid-template-columns: 1fr; }
   .build-photos img { width: auto; max-height: 22rem; }
   .build-photos figcaption { text-align: center; }
-  .schematics, .code-index, .mechanism { grid-template-columns: minmax(0, 1fr); }
+  .schematics, .code-index, .mechanism, .drawing-index { grid-template-columns: minmax(0, 1fr); }
   .section-heading { align-items: baseline; }
   .footer-inner { align-items: flex-start; }
 }

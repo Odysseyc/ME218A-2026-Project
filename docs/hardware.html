@@ -12,7 +12,7 @@
 <main id="main">
 <div class="page-head">
   <h1>Hardware</h1>
-  <div class="actions"><a href="#signals">PIC32 pin map</a><a href="#components">Game mechanisms</a><a href="#photos">Build photos</a></div>
+  <div class="actions"><a href="#signals">PIC32 pin map</a><a href="#components">Game mechanisms</a><a href="#cad-drawings">CAD drawings</a><a href="#photos">Build photos</a></div>
 </div>
 <section class="section" id="circuits">
   <h2>Electrical schematics</h2>
@@ -172,29 +172,51 @@
     <article class="mechanism" id="plate-drive">
       <div>
         <h3>Turntable and drive</h3>
-        <p>Under the deck, a printed mount holds the gearmotor in place. A separate hub connects its shaft to the clear plate. The mount measures 64 × 64 × 28 mm in CAD, and the hub measures 40 × 40 × 12 mm.</p>
+        <p>A printed mount holds the gearmotor beneath the deck. A coupler joins its shaft to the D-shaft pressed into the 9-inch acrylic plate. Four bearing mounts support the plate as it turns. Two magnets sit flush with its surface.</p>
         <p>The 10 kΩ knob sets the plate’s target angle. Each game starts with the current knob and plate positions aligned. As the knob turns, the PIC32 reads the motor encoder every control cycle and drives the L298N in either direction. At 681 counts per turn, the four-count stopping band is about 2°.</p>
-        <p><a href="downloads/mechanical-drawings.pdf">Mechanical drawings (PDF)</a> · <a href="code/ProjectSource--ActuatorService.c.html">Plate control code</a></p>
+        <p><a href="#plate-drawings">All seven plate drawings</a> · <a href="code/ProjectSource--ActuatorService.c.html">Plate control code</a></p>
       </div>
-      <figure><a href="assets/plate-components.webp"><img src="assets/plate-components.webp" width="1320" height="525" loading="lazy" alt="CAD views of the fixed plate motor mount and the rotating shaft hub."></a><figcaption>The mount stays fixed under the deck. The hub turns with the shaft.</figcaption></figure>
+      <figure><a href="downloads/drawings/plate/Plate_Assembly_Overview.pdf"><img src="assets/plate-drawing-overview.webp" width="1394" height="902" loading="lazy" alt="Exploded and assembled views of the turntable, sensor mounts, bearings and motor."></a><figcaption><a href="downloads/drawings/plate/Plate_Assembly_Overview.pdf">Plate assembly overview (PDF)</a></figcaption></figure>
     </article>
     <article class="mechanism" id="treat-dispenser">
       <div>
         <h3>Treat dispenser</h3>
-        <p>Treats load through the refill lid into a vertical tube. A second gearmotor turns the dispensing wheel under the tube, releasing a treat into the chute. Gravity carries it down to the tray. The wheel spans 132 mm across and is 24 mm thick in the assembly model.</p>
+        <p>A second gearmotor turns a pocket in a 0.118-inch acrylic plate. The pocket carries gum from the loading holder to an opening in the fixed plate below. The gum drops through the opening and down the printed slide.</p>
         <p>The dispenser needs one direction. L298N inputs IN1 and IN2 stay high and low respectively. PIC32 pin 22 enables channel A, driving the motor on OUT1 and OUT2 at full duty for 3.5 seconds after a winning return.</p>
-        <p><a href="downloads/electrical-schematics.pdf">Motor wiring (PDF)</a> · <a href="code/ProjectSource--ActuatorService.c.html">Dispenser timing code</a></p>
+        <p><a href="#dispenser-drawings">All three dispenser drawings</a> · <a href="downloads/electrical-schematics.pdf">Motor wiring (PDF)</a> · <a href="code/ProjectSource--ActuatorService.c.html">Dispenser timing code</a></p>
       </div>
-      <figure><a href="assets/dispenser-components.webp"><img src="assets/dispenser-components.webp" width="1320" height="525" loading="lazy" alt="CAD views of the dispensing wheel and the chute that guides the released treat."></a><figcaption>The motor drives the wheel. The chute guides the treat to the tray.</figcaption></figure>
+      <figure><a href="downloads/drawings/dispenser/Gum_Dispenser_Overall_Assembly.pdf"><img src="assets/dispenser-drawing-overview.webp" width="1394" height="902" loading="lazy" alt="Exploded and assembled views of the gum holder, rotating pocket, fixed outlet, slide and motor."></a><figcaption><a href="downloads/drawings/dispenser/Gum_Dispenser_Overall_Assembly.pdf">Dispenser assembly overview (PDF)</a></figcaption></figure>
     </article>
   </section>
   <section id="cad-drawings" aria-labelledby="cad-drawings-heading">
     <h2 id="cad-drawings-heading">CAD views, dimensions and fabrication drawings</h2>
+    <p>Assembly drawings by Jeremy Merritt · November 30, 2026 · PDF, dimensions in inches.</p>
+<div class="drawing-index">
+  <div><h3 id="plate-drawings">Plate drawings</h3>
+    <ul>
+      <li><a href="downloads/drawings/plate/Plate_Assembly_Overview.pdf">Complete plate assembly</a></li>
+      <li><a href="downloads/drawings/plate/Rotating_Plate_Assembly.pdf">Rotating plate</a></li>
+      <li><a href="downloads/drawings/plate/Acrylic_Base_Plate_Assembly.pdf">Acrylic base plate</a></li>
+      <li><a href="downloads/drawings/plate/Bearing_Mount_Assembly.pdf">Bearing mount</a></li>
+      <li><a href="downloads/drawings/plate/Base_Foot_Assembly.pdf">Base foot</a></li>
+      <li><a href="downloads/drawings/plate/Plate_Motor_Assembly.pdf">Motor and coupler</a></li>
+      <li><a href="downloads/drawings/plate/Plate_Sensor_and_LED_Mount_Assembly.pdf">Sensor and LED mount</a></li>
+    </ul>
+  </div>
+  <div><h3 id="dispenser-drawings">Dispenser drawings</h3>
+    <ul>
+      <li><a href="downloads/drawings/dispenser/Gum_Dispenser_Overall_Assembly.pdf">Complete gum dispenser</a></li>
+      <li><a href="downloads/drawings/dispenser/Gum_Dispenser_Assembly.pdf">Gum dispenser mechanism</a></li>
+      <li><a href="downloads/drawings/dispenser/Dispenser_Motor_Assembly.pdf">Motor and coupler</a></li>
+    </ul>
+  </div>
+</div>
+    <h3>Housing and earlier CAD</h3>
     <figure><a href="assets/enclosure-fusion.png"><img src="assets/enclosure-fusion.png" width="1011" height="557" loading="lazy" alt="Bare housing in Fusion 360, with a circular plate opening on the left and openings for the controls and dispenser on the right."></a><figcaption>Bare housing in Fusion 360. <a href="assets/assembly-hero.webp">View the assembled CAD model</a>.</figcaption></figure>
-    <p>The <a href="downloads/mechanical-drawings.pdf">CAD-derived drawings (PDF)</a> use millimetres. The team’s separate housing drawing specifies a 1:8 scale and leaves the dimension units unspecified. The build notes specify ½-inch Duron. The acrylic thickness is unconfirmed. The shared STEP model uses 3.8 mm panels, so measure the stock before cutting replacement tabs.</p>
+    <p>The <a href="downloads/mechanical-drawings.pdf">CAD-derived drawings (PDF)</a> use millimetres. The team’s separate housing drawing specifies a 1:8 scale and leaves the dimension units unspecified. The build notes specify ½-inch Duron. The housing’s acrylic thickness is unconfirmed. The shared STEP model uses 3.8 mm panels, so measure the stock before cutting replacement tabs.</p>
     <figure class=""><a href="assets/assembly-dimensions.svg"><img src="assets/assembly-dimensions.svg" alt="Orthographic assembly views with overall CAD dimensions" loading="lazy"></a><figcaption>Assembly envelope and relative scale from the STEP model.</figcaption></figure>
     <figure class=""><a href="assets/panel-dimensions.svg"><img src="assets/panel-dimensions.svg" alt="Laser-cut panel outlines and dimensions in millimetres" loading="lazy"></a><figcaption>Laser-cut panel dimensions from the DXF files.</figcaption></figure>
-    <figure class=""><a href="assets/actuator-mechanics.svg"><img src="assets/actuator-mechanics.svg" alt="Plate and dispenser mechanism components with dimensions" loading="lazy"></a><figcaption>Motor and dispenser parts from the shared CAD.</figcaption></figure>
+    <figure class=""><a href="assets/actuator-mechanics.svg"><img src="assets/actuator-mechanics.svg" alt="Plate and dispenser mechanism components with dimensions" loading="lazy"></a><figcaption>Earlier CAD models of the <a href="assets/plate-components.webp">plate mount and hub</a> and the <a href="assets/dispenser-components.webp">dispenser wheel and chute</a>.</figcaption></figure>
   </section>
 </section>
 </main>
