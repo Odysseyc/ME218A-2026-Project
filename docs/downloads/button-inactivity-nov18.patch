@@ -1,0 +1,90 @@
+--- a/ProjectSource/GameService.c
++++ b/ProjectSource/GameService.c
+@@ -99,6 +99,7 @@
+ static ES_Event_t keyToEvent(ES_Event_t KeyEvent);
+ static void completeWin(void);
+ static void enterIdleTimeout(void);
++static void resetInactivityTimer(void);
+ static void showReturnCue(void);
+
+ /*---------------------------- Module Variables ---------------------------*/
+@@ -110,6 +111,7 @@
+ static uint8_t SecondsElapsed = 0;
+ static uint8_t HitCount = 0;
+ static uint16_t GameStarted;
++static uint16_t LastActivityTime;
+ static bool WinTimeReady = false;
+ static uint8_t LitLED = NO_LED;
+ static bool WaitingForLED = false;
+@@ -224,7 +226,7 @@
+     postTo(PostDisplayChainService, ES_CHAIN_FLASH_TIME_LEDS, 1);
+
+     srand(ES_Timer_GetTime());
+-    ES_Timer_InitTimer(GAME_INACTIVITY_TIMER, INACTIVITY_TIME_MS);
++    resetInactivityTimer();
+     showMessage(MSG_SET_TIME);
+     CurrentState = SelectTime;
+     DB_printf("Welcome -> SelectTime\r\n");
+@@ -245,7 +247,7 @@
+       }
+       else if (ES_USER_ACTIVITY == ThisEvent.EventType)
+       {
+-        ES_Timer_InitTimer(GAME_INACTIVITY_TIMER, INACTIVITY_TIME_MS);
++        resetInactivityTimer();
+       }
+       else if (ThisEvent.EventType == ES_TIMEOUT &&
+          ThisEvent.EventParam == GAME_INACTIVITY_TIMER) {
+@@ -270,7 +272,7 @@
+
+   if (freshArrival) {
+     ScoredHallMask &= (uint8_t)~bit;
+-    ES_Timer_InitTimer(GAME_INACTIVITY_TIMER, INACTIVITY_TIME_MS);
++    resetInactivityTimer();
+   }
+
+   uint16_t elapsed = (uint16_t)(ES_Timer_GetTime() - LEDSlotStarted);
+@@ -342,10 +344,11 @@
+         }
+         break;
+
++        case ES_TIME_SELECTED:
+         case ES_USER_ACTIVITY:
+         {
+-          // turning the knob is input even if the player hasn't hit an LED
+-          ES_Timer_InitTimer(GAME_INACTIVITY_TIMER, INACTIVITY_TIME_MS);
++          // Buttons and knob movement count as input during the game.
++          resetInactivityTimer();
+         }
+         break;
+
+@@ -519,8 +522,21 @@
+     ES_Timer_InitTimer(GAME_RESULT_TIMER, RESULT_TIME_MS);
+ }
+
++static void resetInactivityTimer(void)
++{
++    LastActivityTime = ES_Timer_GetTime();
++    ES_Timer_InitTimer(GAME_INACTIVITY_TIMER, INACTIVITY_TIME_MS);
++}
++
+ static void enterIdleTimeout(void)
+ {
++    uint16_t elapsed = (uint16_t)(ES_Timer_GetTime() - LastActivityTime);
++    // Input may restart the timer while its old timeout is still queued.
++    if (elapsed < INACTIVITY_TIME_MS) {
++        ES_Timer_InitTimer(GAME_INACTIVITY_TIMER, INACTIVITY_TIME_MS - elapsed);
++        return;
++    }
++
+     stopGameTimers();
+     CurrentState = IdleTimeout;
+     LitLED = NO_LED;
+@@ -562,7 +578,7 @@
+ lightNewLED();
+   ES_Timer_InitTimer(LED_ON_TIMER, LEDOnTimeMs[Difficulty - 1]);
+   ES_Timer_InitTimer(GAME_CLOCK_TIMER, ONE_SEC);
+-  ES_Timer_InitTimer(GAME_INACTIVITY_TIMER, INACTIVITY_TIME_MS);
++  resetInactivityTimer();
+
+   CurrentState = Cooking;
+   DB_printf("SelectTime -> Cooking: difficulty %d, %d seconds\r\n", Difficulty, GameSeconds);

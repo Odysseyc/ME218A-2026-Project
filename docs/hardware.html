@@ -136,8 +136,9 @@
 </tr>
 </tbody>
 </table>
-    <p><strong>U5.</strong> QA drives the buzzer, QB–QE the four plate LEDs (north, east, south, west), and QF–QH the button LEDs (hard, medium, easy). Pins 16 (VCC) and 10 (clear) share the 3.3 V rail with bypass capacitor C7. The fitted 74HCT595N is specified for 4.5–5.5 V. Rev 7 showed R27 and R28 between U5 pin 9 and U6 pin 14. Whether those resistors are fitted is unconfirmed.</p>
-    <p><strong>U6.</strong> QA–QE drive the pickup LEDs. QF and QG (pins 5 and 6) drive L298N IN3 and IN4. QH is unused.</p>
+    <p><strong>U5.</strong> QA drives the buzzer, QB–QE the four plate LEDs (north, east, south, west), and QF–QH the button LEDs (hard, medium, easy). The team confirmed a 3.3 V supply on U5. Rev 8 shows pins 16 and 10 on that rail with C7. The fitted 74HCT595N has a rated supply of 4.5–5.5 V. <a href="https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf">Manufacturer’s data sheet</a></p>
+    <p><strong>U6.</strong> Rev 8 shows the SN74HC595N on 3.3 V. QA–QE drive the five pickup LEDs. QF and QG (pins 5 and 6) drive L298N IN3 and IN4. QH is unused.</p>
+    <p><strong>Serial data between chips.</strong> Rev 8 draws R27 (1 kΩ) from U5 pin 9 to U6 pin 14, and R28 (1.5 kΩ) from U6 pin 14 to ground. Both are 1%. If fitted, this divider turns a 3.3 V high into about 1.98 V. TI estimates that U6 needs at least 2.36 V for a reliable high at 3.3 V. To check the actual board, trace those three connections with power off and measure U6 pin 16 relative to pin 8 with power on. <a href="downloads/electrical-schematics.pdf#page=1">Rev 8, sheet 1</a> · <a href="https://www.ti.com/document-viewer/lit/html/sbaa808">TI input-level calculation</a></p>
     <p><strong>Dispenser.</strong> For one-way rotation, connect IN1 to 3.3 V and IN2 to ground. Remove both H-bridge enable jumpers for PIC control.</p>
     <p><strong>Serial.</strong> Use 115200 baud, 8 data bits, no parity and 1 stop bit. RX is RB6 and TX is RB7. The alternate <code>USE_RB2_3</code> mapping is disabled.</p>
   </details>
@@ -157,7 +158,7 @@
     <article class="mechanism" id="food-and-pad">
       <div>
         <h3>Burger and pickup pad</h3>
-        <p>The burger drawing has two magnet pockets. A Hall sensor at the pickup pad detects when the player lifts the burger. The player then puts it on the plate and presses a difficulty button to start. During play, four Hall sensors around the plate detect when the burger reaches the lit target.</p>
+        <p>The burger has two magnet pockets, each drawn at Ø0.319 in (8.10 mm). The team confirmed that the food magnets were 2 mm thick. Their fitted diameter and count still need a parts record or direct inspection. A Hall sensor at the pickup pad detects when the player lifts the burger. During play, four Hall sensors around the plate detect when the burger reaches the lit target.</p>
         <p>After the 16th hit, the player has 10 seconds to put the burger back on the pickup pad. The same sensor detects its return and triggers the treat dispenser.</p>
         <p>Burger · <a href="downloads/food_burger_2mag.pdf">Drawing (PDF)</a> · <a href="downloads/food_burger_2mag.stl">Model (STL)</a><br>
         Pickup pad · <a href="downloads/pad.pdf">Drawing (PDF)</a> · <a href="downloads/pad.stl">Model (STL)</a></p>
@@ -168,8 +169,10 @@
     <article class="mechanism" id="plate-drive">
       <div>
         <h3>Turntable and drive</h3>
-        <p>A printed mount holds the gearmotor beneath the deck. A coupler joins its shaft to the D-shaft pressed into the 9-inch acrylic plate. Four bearing mounts support the plate as it turns. Two magnets sit flush with its surface.</p>
-        <p>The 10 kΩ knob sets the plate’s target angle. Each game starts with the current knob and plate positions aligned. As the knob turns, the PIC32 reads the motor encoder every control cycle and drives the L298N in either direction. At 681 counts per turn, the four-count stopping band is about 2°.</p>
+        <p>Four bearing mounts support the 9-inch acrylic plate. Its drawing calls for two flush magnets, each Ø0.303 in × 0.220 in thick. These are separate from the food magnets. The installed plate magnets have no recorded measurements. <a href="downloads/drawings/plate/Rotating_Plate_Assembly.pdf">Turntable drawing</a></p>
+        <p><strong>Motor fit.</strong> The plate-side D-shaft is drawn at ¼ in (6.35 mm). The DFRobot FIT0186 has a 6 mm D-shaft and M3 mounting threads. For a replacement, match each side of the coupler to its shaft and limit screw insertion into the motor to 3 mm. The team drawing labels the motor side ¼ in and calls out #4 screws. The fitted coupler bore and screw threads still need a physical check. <a href="downloads/drawings/plate/Plate_Motor_Assembly.pdf">Motor drawing</a> · <a href="https://www.dfrobot.com/product-634.html">DFRobot specifications</a></p>
+        <p>The 10 kΩ knob sets the target angle. At game start, the firmware treats the current plate and knob positions as aligned. With 681 encoder counts per turn, its ±4-count stopping band corresponds to ±2.11°. Actual stopping accuracy requires an independent angle measurement. <a href="software.html">Controller and firmware records</a></p>
+        <p><strong>Loaded speed in the demo.</strong> With the food on the plate, it crossed the rear target centerline at 15.7 s and the opposite front centerline at 17.0 s. That half-turn took about 1.3 s, or <strong>23 rpm on average</strong> for this move. The camera angle limits precision. <a href="videos/PlayTestLong1.mp4#t=15.5,17.3">Watch the measured half-turn</a></p>
         <p><a href="#plate-drawings">All seven plate drawings</a> · <a href="code/ProjectSource--ActuatorService.c.html">Plate control code</a></p>
       </div>
       <figure><a href="downloads/drawings/plate/Plate_Assembly_Overview.pdf"><img src="assets/plate-drawing-overview.webp" width="1394" height="902" loading="lazy" alt="Exploded and assembled views of the turntable, sensor mounts, bearings and motor."></a><figcaption><a href="downloads/drawings/plate/Plate_Assembly_Overview.pdf">Plate assembly overview (PDF)</a></figcaption></figure>
@@ -208,11 +211,11 @@
   </div>
 </div>
     <h3 id="final-housing">Final housing drawing</h3>
-    <p>We built the housing from Alison Peckham’s November 30 drawing. The overall dimensions are 18.9 in wide, 15.91 in deep and 15.42 in high.</p>
+    <p>We built the housing from Alison Peckham’s November 30 drawing. It measures 18.9 in wide × 15.91 in deep × 15.42 in high. The build notes specify ½-inch Duron. The cabinet acrylic thickness is unrecorded. The 0.220 in plate and 0.118 in dispenser dimensions apply to those individual parts.</p>
     <figure><a href="downloads/team-assembly-drawing.pdf"><img src="assets/final-housing-drawing.webp" width="1485" height="1148" loading="lazy" alt="Top, front and isometric views of the final microwave housing."></a><figcaption><a href="downloads/team-assembly-drawing.pdf">Final housing assembly (PDF)</a> · Dimensions in inches · Scale 1:8</figcaption></figure>
     <h3>Earlier CAD models</h3>
     <figure><a href="assets/enclosure-fusion.png"><img src="assets/enclosure-fusion.png" width="1011" height="557" loading="lazy" alt="Housing model in Fusion 360 with openings for the plate and controls."></a><figcaption>Fusion 360 housing model. <a href="assets/assembly-hero.webp">View the assembled CAD model</a>.</figcaption></figure>
-    <p><a href="downloads/mechanical-drawings.pdf">Earlier CAD-derived drawings (PDF, millimetres)</a></p>
+    <p>The earlier STEP assembly measures 490 × 435 × 330 mm. Its panel DXFs belong to that version. The shared final housing folder contains the assembly PDF only. Recutting the final cabinet requires its panel outlines and the measured cabinet stock thickness. <a href="downloads/mechanical-drawings.pdf">Earlier CAD-derived drawings (PDF, millimetres)</a></p>
     <figure class=""><a href="assets/assembly-dimensions.svg"><img src="assets/assembly-dimensions.svg" alt="Orthographic assembly views with overall CAD dimensions" loading="lazy"></a><figcaption>Assembly envelope and relative scale from the STEP model.</figcaption></figure>
     <figure class=""><a href="assets/panel-dimensions.svg"><img src="assets/panel-dimensions.svg" alt="Laser-cut panel outlines and dimensions in millimetres" loading="lazy"></a><figcaption>Laser-cut panel dimensions from the DXF files.</figcaption></figure>
     <figure class=""><a href="assets/actuator-mechanics.svg"><img src="assets/actuator-mechanics.svg" alt="Plate and dispenser mechanism components with dimensions" loading="lazy"></a><figcaption>Earlier CAD models of the <a href="assets/plate-components.webp">plate mount and hub</a> and the <a href="assets/dispenser-components.webp">dispenser wheel and chute</a>.</figcaption></figure>

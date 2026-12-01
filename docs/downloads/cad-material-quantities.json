@@ -20,6 +20,7 @@
   ],
   "method": "OpenCASCADE STEP import; explicit mm checked; BRep validity and presence of solids checked. BRepGProp.VolumeProperties on closed geometry with relative integration target 1e-9 and shared topology skipped. Net panel area = aggregate solid volume / 3.8 mm. Optional STL signed-tetrahedron volume only if edge-closed and consistently oriented.",
   "limitations": [
+    "The 3.8 mm panels and their areas come from the earlier cabinet. The final cabinet uses a different envelope. A final material order requires the final cut layout, stock gauges and amounts consumed.",
     "Panel net area excludes holes but is not purchased sheet area; nesting, offcuts, kerf, test coupons and spare parts are not included.",
     "Printed CAD solid volume is not slicer material usage. Infill, wall settings, supports, brim/raft, failed prints and spares are not included.",
     "No material identity, density, mass, fabrication rate, price or final build quantity is inferred."

@@ -12,20 +12,27 @@
 <main id="main">
   <div class="prose" id="budget">
     <h1>Bill of materials</h1>
-    <p>The course budget is $200. Kit and Cabinet of Freedom parts are exempt.</p>
+    <p>The course limit is $200. Parts from the lab kit or Cabinet of Freedom are exempt. All other construction materials count at market value.</p>
     <table class="bom-costs" aria-label="Estimated cost of priced parts">
       <thead><tr><th scope="col">Parts</th><th scope="col">Estimate</th></tr></thead>
       <tbody>
         <tr><th scope="row">Motors and driver<br><small>Plate motor with encoder, dispenser motor and L298N driver</small></th><td>$24.68</td></tr>
         <tr><th scope="row">Controls<br><small>3 game buttons, 1 reset button and 1 potentiometer</small></th><td>$22.45</td></tr>
         <tr><th scope="row">Hall sensors<br><small>4 around the plate and 1 at the pickup pad</small></th><td>$9.00</td></tr>
-        <tr><th scope="row">Circuit components<br><small>2 shift registers, 1 buffer, 24 resistors, 7 capacitors, 1 diode and 1 transistor</small></th><td>$8.28</td></tr>
+        <tr><th scope="row">Circuit components<br><small>2 shift registers, 1 buffer, 24 priced resistors, 7 capacitors, 1 diode and 1 transistor</small></th><td>$8.28</td></tr>
         <tr><th scope="row">Lights and sound<br><small>9 LEDs and 1 buzzer</small></th><td>$3.45</td></tr>
       </tbody>
-      <tfoot><tr><th scope="row">Priced subtotal <small>(23 line items)</small></th><td><strong>$67.86</strong></td></tr></tfoot>
+      <tfoot><tr><th scope="row">Partial market estimate <small>(23 priced lines)</small></th><td><strong>$67.86</strong></td></tr></tfoot>
     </table>
-    <h2 id="remaining">What’s still unpriced?</h2>
-    <p>Housing sheets, 3D printing, magnets, displays, boards, power supplies, wiring, hardware, glue and treats. The final total also depends on which lab-issued parts qualify for exemption.</p>
+    <p>The <a href="downloads/electrical-schematics.pdf">Rev 8 schematic</a> shows 26 resistors. R27 (1 kΩ, 1%) and R28 (1.5 kΩ, 1%) account for the other two. Their installed quantities are unconfirmed. If both were fitted, their combined <a href="https://www.taydaelectronics.com/test-group-2.html">reference price</a> is $0.03 before exemptions.</p>
+    <h2 id="remaining">What would close the budget?</h2>
+    <p>Of 48 inventory lines, 23 have extended prices, nine cover exempt kit parts or equipment and interfaces counted elsewhere, and 16 still need a quantity or value. The available records do not establish the final total against $200.</p>
+    <ul>
+      <li><strong>Housing and printing.</strong> Record the allocated Duron and acrylic costs, or sheet size, thickness, quantity used and unit price. For prints, use the shop charge or material, grams and price per gram.</li>
+      <li><strong>Magnets and electronics.</strong> Count and measure the burger and turntable magnets separately. Identify each pack’s price and count, the two display models, the installed boards, regulator and power supplies, and whether R27 and R28 were fitted.</li>
+      <li><strong>Hardware and supplies.</strong> Record group costs for wiring and connectors, mechanical hardware, adhesive and finish. Record gum separately. For any exemption, identify which items came from the kit or Cabinet, including the two lab motors if applicable.</li>
+    </ul>
+    <p>The <a href="downloads/team-bom-nov8.csv">November 8 team BOM</a> recorded $9.70 across four priced lines in the earlier design. Some of those parts also appear above.</p>
     <div class="actions"><a class="button" href="downloads/project-bom.xlsx">Full BOM (Excel)</a><a href="downloads/bill-of-materials.csv">Itemized prices and sources (CSV)</a><a href="downloads/mechanical-parts.csv">Fabricated parts (CSV)</a></div>
   </div>
 </main>

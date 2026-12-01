@@ -1,5 +1,5 @@
 {
-  "description": "Measured from source CAD geometry, not physical prototype. STEP units explicitly millimetres. No material thickness or fit allowances are inferred.",
+  "description": "Geometry of the earlier 490 × 435 × 330 mm STEP assembly and its panel profiles. Use the November 30 inch drawing for final housing dimensions.",
   "assembly_overall_mm": [
     490.0,
     435.0,
